@@ -261,7 +261,7 @@ export default function AnalyzePage() {
 
           {mode && (
             <p className="text-xs text-gray-400">
-              Extraction mode: {mode === "ai" ? "OpenAI" : "Local demo"}
+              Extraction mode: {mode === "ai" ? "OpenAI" : "Local Extraction Engine"}
             </p>
           )}
 
