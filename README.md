@@ -1,202 +1,170 @@
 # Lumen – AI Cost Intelligence
 
-\<p align="center">   \<strong>Understand your AI spending. Discover smarter ways to reduce it.\</strong> \</p>
+<p align="center">
+  **Understand your AI spending. Discover smarter ways to reduce it.**
+</p>
 
-\<p align="center">   \<a href="[https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)">🚀 Live Demo\</a> •   \<a href="[https://github.com/priyankajonnalagadda/llm-cost-optimizer](https://github.com/priyankajonnalagadda/llm-cost-optimizer)">GitHub Repository\</a> \</p>
+<p align="center">
+  <a href="https://llm-cost-optimizer-f1xf.vercel.app">🚀 Live Demo</a> •
+  <a href="https://github.com/priyankajonnalagadda/llm-cost-optimizer">GitHub Repository</a>
+</p>
 
 ---
 
 ## Overview
 
-Lumen is an AI-powered LLM cost optimization and workload intelligence platform designed to help businesses understand, analyze, and optimize their AI infrastructure expenses.
+Lumen is an AI workload cost intelligence platform designed to help businesses understand, analyze, and estimate ways to optimize their AI infrastructure expenses.
 
-Users can describe their AI workloads in natural language, extract workload information using OpenAI, compare alternative model costs, and discover potential savings through prompt caching and batch processing strategies.
+Users can describe their AI workloads in natural language or enter workload details manually. Lumen extracts workload information, estimates current model costs, compares alternative models, and calculates potential savings through optimization strategies.
 
-## Key Features
+## Features
 
-- **AI-Powered Workload Extraction:** Extract AI usage information from natural language descriptions using OpenAI.
-- **Workload Configuration:** Configure AI providers, models, token usage, and request volumes.
-- **Cost Analysis:** Estimate monthly LLM API spending based on workload usage.
-- **Model Optimization:** Compare current model costs with alternative models.
-- **Prompt Caching:** Estimate potential savings from repeated input tokens.
-- **Batch Processing:** Identify opportunities to optimize eligible requests.
-- **Savings Dashboard:** View current costs, optimized costs, monthly savings, and annual savings.
-- **Multi-Workload Support:** Configure and analyze multiple AI workloads.
+- **Natural-language workload intake:** Describe AI usage in plain English.
+- **Workload extraction:** Extract model names, providers, request volumes, token usage, task types, and optimization opportunities using a local rule-based extraction engine.
+- **Multiple workloads:** Analyze and compare up to 10 workloads.
+- **Model cost comparison:** Compare estimated costs across supported OpenAI, Anthropic, Google, and DeepSeek models.
+- **Prompt caching estimates:** Estimate potential savings from repeated input tokens.
+- **Batch processing estimates:** Estimate potential savings from requests that can be delayed.
+- **Optimization dashboard:** View current costs, optimized costs, monthly savings, annual savings, and workload-level breakdowns.
+- **Interactive configuration:** Change model selections and optimization settings to recalculate estimates.
 
-## Live Demo
+## Tech Stack
 
-**Explore the deployed application:**
+| Technology | Purpose |
+|---|---|
+| Next.js | Application framework |
+| React | User interface |
+| TypeScript | Type safety |
+| Tailwind CSS | Styling |
+| Node.js | Runtime |
+| Vercel | Deployment |
 
-🚀 [https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)
+## Application Workflow
 
-## Screenshots
+1. Describe your AI workload.
+2. Extract workload information.
+3. Review and configure the extracted workloads.
+4. Select an alternative model.
+5. Enable or disable caching and batch processing.
+6. View individual and combined cost estimates.
+7. Compare potential monthly and annual savings.
 
-### Home Page
+## Cost Calculation
 
-The landing page introduces Lumen and its AI spending intelligence capabilities.
+The application estimates model costs using token consumption and configured model pricing.
 
-### Workload Analyzer
+**Estimated input cost:**
 
-Users describe their AI application usage and extract workload information.
+`(Requests × Input tokens × Input price per million) / 1,000,000`
 
-### Optimization Results
+**Estimated output cost:**
 
-The results dashboard displays estimated costs, alternative models, optimization strategies, and potential savings.
+`(Requests × Output tokens × Output price per million) / 1,000,000`
 
-## Technology Stack
+The application combines input and output costs and applies simplified caching and batch-processing assumptions to estimate optimized costs.
 
-| Category             | Technology           |
-| -------------------- | -------------------- |
-| Frontend             | Next.js, React       |
-| Programming Language | TypeScript           |
-| Styling              | Tailwind CSS         |
-| AI Integration       | OpenAI API           |
-| Validation           | Zod                  |
-| Backend              | Next.js API Routes   |
-| Storage              | Browser LocalStorage |
-| Deployment           | Vercel               |
-| Version Control      | Git, GitHub          |
+## Important Limitations
 
-## Project Architecture
+- Natural-language extraction currently uses a local rule-based parser; it does not call an external LLM API.
+- Model pricing is illustrative and should not be treated as live provider pricing.
+- Caching and batch-processing savings use simplified assumptions.
+- Actual savings depend on provider-specific pricing, model compatibility, caching eligibility, batch discounts, and workload requirements.
+- Alternative model comparisons are estimates, not production deployment recommendations.
 
-```text
-llm-cost-optimizer/
-│
-├── public/
-│
-├── src/
-│   └── app/
-│       ├── api/
-│       │   └── intake/
-│       │       └── route.ts
-│       │
-│       ├── analyze/
-│       │   └── page.tsx
-│       │
-│       ├── results/
-│       │   └── page.tsx
-│       │
-│       ├── globals.css
-│       ├── layout.tsx
-│       └── page.tsx
-│
-├── .gitignore
-├── package.json
-├── package-lock.json
-├── postcss.config.mjs
-├── next.config.ts
-├── tsconfig.json
-└── README.md
-```
-
-## How It Works
-
-1. **Describe Workload:** Users describe their AI application and usage patterns in natural language.
-2. **AI Extraction:** OpenAI extracts relevant workload information.
-3. **Configure Workload:** Users review and configure workload parameters.
-4. **Calculate Costs:** Lumen estimates current monthly API expenses.
-5. **Compare Models:** Alternative models are evaluated for potential cost reductions.
-6. **Apply Optimization Strategies:** Prompt caching and batch processing savings are estimated.
-7. **View Results:** Users explore cost comparisons and estimated savings through the dashboard.
-
-## Example Optimization Results
-
-Illustrative workload scenario:
-
-| Metric                    | Estimated Result |
-| ------------------------- | ---------------: |
-| Current Monthly Cost      |          $800.00 |
-| Alternative Model Cost    |          $160.00 |
-| Estimated Cache Savings   |           $48.00 |
-| Estimated Batch Savings   |           $16.80 |
-| Optimized Monthly Cost    |           $95.20 |
-| Estimated Monthly Savings |          $704.80 |
-| Estimated Annual Savings  |        $8,457.60 |
-| Estimated Cost Reduction  |            88.1% |
-
-*Note: These figures are illustrative estimates based on simplified pricing and optimization assumptions. Actual costs and savings depend on provider pricing, model selection, workload patterns, and optimization eligibility.*
-
-## Installation and Setup
+## Getting Started
 
 ### Prerequisites
 
 - Node.js
 - npm
-- OpenAI API key
+- Git
 
-### 1. Clone the repository
+### Installation
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/priyankajonnalagadda/llm-cost-optimizer.git
 ```
 
-### 2. Navigate to the project
+Navigate to the project:
 
 ```bash
 cd llm-cost-optimizer
 ```
 
-### 3. Install dependencies
+Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Configure environment variables
-
-Create a `.env.local` file in the project root:
-
-```env
-OPENAI_API_KEY=your_openai_api_key
-OPENAI_MODEL=gpt-4.1-mini
-```
-
-**Important:** Never expose your API key or commit `.env.local` to GitHub.
-
-AI-powered workload extraction requires an active OpenAI API account with available API credits.
-
-### 5. Run the development server
+Run the development server:
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
+Open:
 
-### 6. Create a production build
+```text
+http://localhost:3000
+```
+
+### Production Build
 
 ```bash
 npm run build
 ```
 
-## Future Enhancements
+## Project Structure
 
-- Multi-provider pricing integration
-- Real-time model pricing updates
-- Historical AI cost tracking
-- User authentication
-- Database-backed workload management
-- PDF cost reports
-- Enterprise analytics dashboard
+```text
+llm-cost-optimizer/
+├── public/
+├── src/
+│   └── app/
+│       ├── analyze/
+│       ├── api/
+│       │   └── intake/
+│       ├── results/
+│       ├── globals.css
+│       └── layout.tsx
+├── package.json
+├── package-lock.json
+├── next.config.ts
+├── tsconfig.json
+└── README.md
+```
 
-## Project Status
+## Deployment
 
-**Core prototype implemented and deployed.**
+The application is deployed using Vercel and connected to the GitHub repository.
 
-The application includes AI-powered workload extraction, configurable workload analysis, model cost comparison, optimization strategies, and a savings dashboard.
+**Live application:**  
+https://llm-cost-optimizer-f1xf.vercel.app
 
-Further enhancements and production validation are ongoing.
+## Future Improvements
 
-## Author
-
-Developed as an AI infrastructure cost optimization project.
-
-**GitHub:** [priyankajonnalagadda](https://github.com/priyankajonnalagadda)
-
-**Repository:** [Lumen – AI Cost Intelligence](https://github.com/priyankajonnalagadda/llm-cost-optimizer)
-
-**Live Application:** [https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)
+- Integrate live provider pricing APIs.
+- Add provider-compatible model recommendations.
+- Improve workload extraction accuracy.
+- Add historical cost tracking and usage analytics.
+- Support workload exports and downloadable reports.
+- Introduce more advanced optimization recommendations.
 
 ---
 
-\<p align="center">   Built with Next.js, TypeScript and OpenAI. \</p>
+## Author
+
+**Priyanka Jonnalagadda**
+
+B.Tech – Information Technology
+
+GitHub: https://github.com/priyankajonnalagadda
+
+---
+
+<p align="center">
+  Built with Next.js, React, TypeScript, and Tailwind CSS.
+</p>
