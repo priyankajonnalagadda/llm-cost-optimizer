@@ -216,7 +216,7 @@ export default function AnalyzePage() {
 
           <div>
             <p className="text-lime-300 text-sm font-bold tracking-widest">
-              ✦ AI-POWERED INTAKE
+              ✦ SMART WORKLOAD INTAKE
             </p>
 
             <h3 className="text-2xl font-bold mt-5">
