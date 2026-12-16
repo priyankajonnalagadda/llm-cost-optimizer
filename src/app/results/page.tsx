@@ -137,12 +137,16 @@ const MODEL_PRICES: Record<
 };
 
 
+const roundMoney = (value: number) =>
+  Math.round((value + Number.EPSILON) * 100) / 100;
+
 const formatMoney = (value: number) =>
   new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    minimumFractionDigits: 2,
     maximumFractionDigits: 2,
-  }).format(value);
+  }).format(roundMoney(value));
 
 const isValidWorkload = (
   value: unknown
@@ -376,7 +380,7 @@ export default function ResultsPage() {
       batchSavings,
       optimizedCost,
       savings,
-      annualSavings: savings * 12,
+      annualSavings: roundMoney(roundMoney(savings) * 12),
       savingsPercent:
         currentCost > 0
           ? (savings / currentCost) * 100
