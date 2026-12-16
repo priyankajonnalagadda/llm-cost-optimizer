@@ -1,6 +1,6 @@
 # Lumen – AI Cost Intelligence
 
-\<p align="center">   \<strong>Understand your AI spending. Discover smarter ways to reduce it.\</strong> \</p>
+                      Understand your AI spending. Discover smarter ways to reduce it.
 
 \<p align="center">   \<a href="[https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)">🚀 Live Demo\</a> •   \<a href="[https://github.com/priyankajonnalagadda/llm-cost-optimizer](https://github.com/priyankajonnalagadda/llm-cost-optimizer)">GitHub Repository\</a> \</p>
 
@@ -197,8 +197,3 @@ Developed as an AI infrastructure cost optimization project.
 
 **Live Application:** [https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)
 
----
-
-\<p align="center">
-&#x20; Built with Next.js, TypeScript and OpenAI.
-\</p>
