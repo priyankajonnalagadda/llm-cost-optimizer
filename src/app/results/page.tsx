@@ -207,6 +207,7 @@ function calculateCost(
   return inputCost + outputCost;
 }
 
+
 function calculateWorkloadResult(
   workload: Workload,
   selectedModel: string,
@@ -259,6 +260,7 @@ function calculateWorkloadResult(
     savings: currentCost - optimizedCost,
   };
 }
+
 
 export default function ResultsPage() {
   const router = useRouter();
