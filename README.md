@@ -19,7 +19,7 @@ Users can describe their AI workloads in natural language or enter workload deta
 
 ## Features
 
-- **AI-Powered Workload Extraction:** Extract AI usage information from natural language descriptions using OpenAI.
+- **Natural Language Workload Extraction:** Extract workload information from natural-language descriptions using a local rule-based parser.
 - **Workload Configuration:** Configure AI providers, models, token usage, and request volumes.
 - **Cost Analysis:** Estimate monthly LLM API spending based on workload usage.
 - **Model Optimization:** Compare current model costs with alternative models.
