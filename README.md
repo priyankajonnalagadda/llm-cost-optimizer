@@ -35,6 +35,9 @@ Users can describe their AI workloads in natural language or enter workload deta
 🚀 [https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)
 
 ## Screenshots
+![Homepage](public/screenshots/homepage.jpeg)
+![Results](public/screenshots/results.jpeg)
+![Savings Breakdown](public/screenshots/savings-breakdown.jpeg)
 
 ### Home Page
 
