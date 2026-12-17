@@ -19,14 +19,34 @@ Users can describe their AI workloads in natural language or enter workload deta
 
 ## Features
 
-- **Natural-language workload intake:** Describe AI usage in plain English.
-- **Workload extraction:** Extract model names, providers, request volumes, token usage, task types, and optimization opportunities using a local rule-based extraction engine.
-- **Multiple workloads:** Analyze and compare up to 10 workloads.
-- **Model cost comparison:** Compare estimated costs across supported OpenAI, Anthropic, Google, and DeepSeek models.
-- **Prompt caching estimates:** Estimate potential savings from repeated input tokens.
-- **Batch processing estimates:** Estimate potential savings from requests that can be delayed.
-- **Optimization dashboard:** View current costs, optimized costs, monthly savings, annual savings, and workload-level breakdowns.
-- **Interactive configuration:** Change model selections and optimization settings to recalculate estimates.
+- **AI-Powered Workload Extraction:** Extract AI usage information from natural language descriptions using OpenAI.
+- **Workload Configuration:** Configure AI providers, models, token usage, and request volumes.
+- **Cost Analysis:** Estimate monthly LLM API spending based on workload usage.
+- **Model Optimization:** Compare current model costs with alternative models.
+- **Prompt Caching:** Estimate potential savings from repeated input tokens.
+- **Batch Processing:** Identify opportunities to optimize eligible requests.
+- **Savings Dashboard:** View current costs, optimized costs, monthly savings, and annual savings.
+- **Multi-Workload Support:** Configure and analyze multiple AI workloads.
+
+## Live Demo
+
+**Explore the deployed application:**
+
+🚀 [https://llm-cost-optimizer-two.vercel.app](https://llm-cost-optimizer-two.vercel.app)
+
+## Screenshots
+
+### Home Page
+
+The landing page introduces Lumen and its AI spending intelligence capabilities.
+
+### Workload Analyzer
+
+Users describe their AI application usage and extract workload information.
+
+### Optimization Results
+
+The results dashboard displays estimated costs, alternative models, optimization strategies, and potential savings.
 
 ## Tech Stack
 
