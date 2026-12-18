@@ -50,7 +50,7 @@ export default function Home() {
         <h1 className="mx-auto max-w-4xl text-5xl font-bold leading-tight tracking-tight md:text-7xl">
           Your AI bill is high.
           <br />
-          <span className="text-lime-300">It doesn't have to be.</span>
+          <span className="text-lime-300">It doesn&apos;t have to be.</span>
         </h1>
 
         <p className="mx-auto mt-7 max-w-2xl text-lg leading-8 text-gray-400">

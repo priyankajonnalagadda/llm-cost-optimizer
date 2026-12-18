@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 type Workload = {
@@ -31,11 +31,41 @@ const emptyWorkload: Workload = {
 export default function AnalyzePage() {
   const router = useRouter();
 
-  const [description, setDescription] = useState("");
-  const [workloads, setWorkloads] = useState<Workload[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
-  const [mode, setMode] = useState("");
+  
+const [description, setDescription] = useState("");
+const [workloads, setWorkloads] = useState<Workload[]>([]);
+const [loading, setLoading] = useState(false);
+const [error, setError] = useState("");
+const [mode, setMode] = useState("");
+
+// Restore saved workloads when the page loads
+useEffect(() => {
+  try {
+    const storedMultiple = localStorage.getItem("lumen-workloads");
+    const storedSingle = localStorage.getItem("lumen-workload");
+
+    if (storedMultiple) {
+      const parsed: unknown = JSON.parse(storedMultiple);
+
+      if (Array.isArray(parsed)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        setWorkloads(parsed as Workload[]);
+        return;
+      }
+    }
+
+    if (storedSingle) {
+      const parsed: unknown = JSON.parse(storedSingle);
+
+      if (parsed && typeof parsed === "object") {
+        setWorkloads([parsed as Workload]);
+      }
+    }
+  } catch (error) {
+    console.error("Could not restore saved workloads:", error);
+  }
+}, []);
+
 
   // ----------------------------------
   // EXTRACT WORKLOAD
@@ -102,9 +132,13 @@ export default function AnalyzePage() {
         JSON.stringify(normalized)
       );
 
-      // Save extraction mode
-      setMode(result.mode || "demo");
+   setMode(result.mode || "demo");
 
+setError(
+  result.mode === "fallback"
+    ? "AI extraction is currently unavailable. Workloads were extracted using our local parser. Please review the values before continuing."
+    : ""
+);
       setError("");
 
       document
@@ -160,19 +194,23 @@ export default function AnalyzePage() {
   // ----------------------------------
 
   const viewResults = () => {
-    if (workloads.length === 0) {
-      setError("Please extract a workload first.");
-      return;
-    }
+  if (workloads.length === 0) {
+    setError("Please extract a workload first.");
+    return;
+  }
 
-    localStorage.setItem(
-      "lumen-workload",
-      JSON.stringify(workloads[0])
-    );
+  localStorage.setItem(
+    "lumen-workload",
+    JSON.stringify(workloads[0])
+  );
 
-    router.push("/results");
-  };
+  localStorage.setItem(
+    "lumen-workloads",
+    JSON.stringify(workloads)
+  );
 
+  router.push("/results");
+};
   return (
     <main className="min-h-screen bg-[#090c0b] text-white">
 
@@ -224,7 +262,7 @@ export default function AnalyzePage() {
             </h3>
 
             <p className="text-gray-400 text-sm mt-3">
-              Explain your application's AI usage in plain English.
+              Explain your application&apos;s AI usage in plain English.
               Our extraction engine will identify workload information.
             </p>
           </div>
@@ -317,11 +355,15 @@ export default function AnalyzePage() {
                       }
                       className="field"
                     >
-                      <option>OpenAI</option>
-                      <option>Anthropic</option>
-                      <option>Google</option>
-                      <option>Meta</option>
-                      <option>Unknown</option>
+                     <option>OpenAI</option>
+                     <option>Anthropic</option>
+                     <option>Google</option>
+                     <option>Mistral</option>
+                     <option>DeepSeek</option>
+                     <option>Groq</option>
+                     <option>Together</option>
+                     <option>Meta</option>
+                     <option>Other</option>
                     </select>
                   </Field>
 

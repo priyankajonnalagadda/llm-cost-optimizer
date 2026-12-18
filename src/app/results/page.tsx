@@ -4,6 +4,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import {
+  calculateTokenCost,
+  calculateOptimization,
+} from "../../lib/cost-engine";
+
 type Workload = {
   provider: string;
   model: string;
@@ -188,24 +193,16 @@ function calculateCost(
 ): number | null {
   const pricing = MODEL_PRICES[model];
 
-  if (!pricing) {
-    return null;
-  }
+  if (!pricing) return null;
 
-  const inputCost =
-    (workload.requests *
-      workload.inputTokens *
-      pricing.input) /
-    1_000_000;
-
-  const outputCost =
-    (workload.requests *
-      workload.outputTokens *
-      pricing.output) /
-    1_000_000;
-
-  return inputCost + outputCost;
+  return calculateTokenCost(
+    workload.requests,
+    workload.inputTokens,
+    workload.outputTokens,
+    pricing
+  );
 }
+
 
 
 function calculateWorkloadResult(
@@ -214,40 +211,34 @@ function calculateWorkloadResult(
   cacheEnabled: boolean,
   batchEnabled: boolean
 ): WorkloadResult | null {
-  const currentCost = calculateCost(
-    workload,
-    workload.model
-  );
+  const currentCost = calculateCost(workload, workload.model);
+  const alternativeCost = calculateCost(workload, selectedModel);
 
-  const alternativeCost = calculateCost(
-    workload,
-    selectedModel
-  );
-
-  if (
-    currentCost === null ||
-    alternativeCost === null
-  ) {
+  if (currentCost === null || alternativeCost === null) {
     return null;
   }
 
-  const cacheSavings = cacheEnabled
-    ? alternativeCost *
-      (workload.cache / 100) *
-      0.5
-    : 0;
+  const pricing = MODEL_PRICES[selectedModel];
 
-  const batchSavings = batchEnabled
-    ? (alternativeCost - cacheSavings) *
-      (workload.batch / 100) *
-      0.5
-    : 0;
+  if (!pricing) {
+    return null;
+  }
 
-  const optimizedCost = Math.max(
-    0,
-    alternativeCost -
-      cacheSavings -
-      batchSavings
+  const alternativeInputCost =
+    (workload.requests * workload.inputTokens * pricing.input) /
+    1_000_000;
+
+  const {
+    cacheSavings,
+    batchSavings,
+    optimizedCost,
+  } = calculateOptimization(
+    alternativeCost,
+    alternativeInputCost,
+    workload.cache,
+    workload.batch,
+    cacheEnabled,
+    batchEnabled
   );
 
   return {
@@ -295,7 +286,8 @@ export default function ResultsPage() {
             parsed.filter(isValidWorkload);
 
           if (validWorkloads.length > 0) {
-            setWorkloads(validWorkloads);
+            // eslint-disable-next-line react-hooks/set-state-in-effect
+setWorkloads(validWorkloads);
             return;
           }
         }
@@ -308,7 +300,7 @@ export default function ResultsPage() {
         );
 
         if (isValidWorkload(parsed)) {
-          setWorkloads([parsed]);
+setWorkloads([parsed]);
         }
       }
     } catch (error) {
