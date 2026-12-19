@@ -22,6 +22,7 @@ type Workload = {
 };
 
 type WorkloadResult = {
+  workloadIndex: number;
   workload: Workload;
   currentCost: number;
   alternativeCost: number;
@@ -207,6 +208,7 @@ function calculateCost(
 
 function calculateWorkloadResult(
   workload: Workload,
+  workloadIndex: number,
   selectedModel: string,
   cacheEnabled: boolean,
   batchEnabled: boolean
@@ -242,6 +244,7 @@ function calculateWorkloadResult(
   );
 
   return {
+    workloadIndex,
     workload,
     currentCost,
     alternativeCost,
@@ -259,8 +262,12 @@ export default function ResultsPage() {
   const [workloads, setWorkloads] = useState<Workload[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Global default model; each workload can override it below.
   const [selectedModel, setSelectedModel] =
     useState("GPT-4.1-mini");
+
+  const [selectedModels, setSelectedModels] =
+    useState<Record<number, string>>({});
 
   const [cacheEnabled, setCacheEnabled] =
     useState(true);
@@ -315,10 +322,11 @@ setWorkloads([parsed]);
 
   const results = useMemo(() => {
     return workloads
-      .map((workload) =>
+      .map((workload, index) =>
         calculateWorkloadResult(
           workload,
-          selectedModel,
+          index,
+          selectedModels[index] ?? selectedModel,
           cacheEnabled,
           batchEnabled
         )
@@ -330,6 +338,7 @@ setWorkloads([parsed]);
   }, [
     workloads,
     selectedModel,
+    selectedModels,
     cacheEnabled,
     batchEnabled,
   ]);
@@ -538,12 +547,12 @@ setWorkloads([parsed]);
             </h2>
 
             <p className="text-gray-400 text-sm mt-2">
-              Apply the selected alternative model to all supported workloads.
+              Set a default alternative model. You can override it for each workload below.
             </p>
           </div>
 
           <label className="block text-sm text-gray-300">
-            Recommended alternative model
+            Default alternative model
           </label>
 
           <select
@@ -644,7 +653,7 @@ setWorkloads([parsed]);
 
           {results.map((result, index) => (
             <article
-              key={index}
+              key={result.workloadIndex}
               className="bg-[#121815] border border-gray-800 rounded-2xl p-6 space-y-6"
             >
               <div className="flex flex-wrap justify-between items-center gap-3">
@@ -661,6 +670,34 @@ setWorkloads([parsed]);
                 <span className="rounded-full border border-white/10 px-3 py-2 text-xs text-gray-400">
                   {result.workload.task}
                 </span>
+              </div>
+
+              <div className="space-y-2">
+                <label
+                  htmlFor={`workload-model-${result.workloadIndex}`}
+                  className="block text-sm text-gray-300"
+                >
+                  Recommended alternative model for this workload
+                </label>
+                <select
+                  id={`workload-model-${result.workloadIndex}`}
+                  value={
+                    selectedModels[result.workloadIndex] ?? selectedModel
+                  }
+                  onChange={(e) =>
+                    setSelectedModels((previous) => ({
+                      ...previous,
+                      [result.workloadIndex]: e.target.value,
+                    }))
+                  }
+                  className="w-full bg-[#090c0b] border border-gray-700 rounded-xl p-3"
+                >
+                  {Object.entries(MODEL_PRICES).map(([key, value]) => (
+                    <option key={key} value={key}>
+                      {value.label}
+                    </option>
+                  ))}
+                </select>
               </div>
 
               <div className="grid grid-cols-2 md:grid-cols-4 gap-5">
