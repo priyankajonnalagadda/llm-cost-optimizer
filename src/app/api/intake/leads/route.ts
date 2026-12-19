@@ -1,111 +1,145 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "../../../../lib/supabase-admin";
-import { Resend } from "resend";
+import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
 
 
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const MAX_BODY_SIZE = 50_000;
 
 export async function POST(request: NextRequest) {
   try {
-    const body: unknown = await request.json();
+    // Check request size before parsing JSON.
+    const contentLength = Number(request.headers.get("content-length") ?? 0);
 
-    if (!body || typeof body !== "object") {
+    if (contentLength > MAX_BODY_SIZE) {
       return NextResponse.json(
-        { error: "Invalid request." },
+        { success: false, error: "Request body is too large." },
+        { status: 413 }
+      );
+    }
+
+    const rawBody = await request.text();
+
+    if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_SIZE) {
+      return NextResponse.json(
+        { success: false, error: "Request body is too large." },
+        { status: 413 }
+      );
+    }
+
+    let body: unknown;
+
+    try {
+      body = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: "Invalid JSON request." },
+        { status: 400 }
+      );
+    }
+
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid report data." },
         { status: 400 }
       );
     }
 
     const input = body as Record<string, unknown>;
 
-    const email =
-      typeof input.email === "string" ? input.email.trim().toLowerCase() : "";
+    const report = input.report;
 
-    const publicId =
-      typeof input.publicId === "string" ? input.publicId.trim() : "";
-
-    const company =
-      typeof input.company === "string" ? input.company.trim().slice(0, 120) : null;
-
-    const role =
-      typeof input.role === "string" ? input.role.trim().slice(0, 120) : null;
-
-    const spendBand =
-      typeof input.spendBand === "string" ? input.spendBand.trim().slice(0, 60) : null;
-
-    if (!emailPattern.test(email) || email.length > 254) {
+    if (!report || typeof report !== "object" || Array.isArray(report)) {
       return NextResponse.json(
-        { error: "Enter a valid email address." },
+        { success: false, error: "A valid report is required." },
         { status: 400 }
       );
     }
 
-    if (!/^[a-f0-9]{32}$/.test(publicId)) {
+    const reportData = report as Record<string, unknown>;
+
+    const workloads = reportData.workloads;
+
+    if (
+      !Array.isArray(workloads) ||
+      workloads.length < 1 ||
+      workloads.length > 50
+    ) {
       return NextResponse.json(
-        { error: "A valid report ID is required." },
+        {
+          success: false,
+          error: "Report must contain between 1 and 50 workloads.",
+        },
         { status: 400 }
       );
     }
 
-    const { data: report, error: reportError } = await supabaseAdmin
+    const numericFields = [
+      "currentCost",
+      "alternativeCost",
+      "optimizedCost",
+      "savings",
+      "annualSavings",
+      "savingsPercent",
+      "cacheSavings",
+      "batchSavings",
+    ];
+
+    for (const field of numericFields) {
+      const value = reportData[field];
+
+      if (
+        typeof value !== "number" ||
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Invalid or missing numeric field: ${field}.`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    // Initialize Supabase only when the API is called.
+    const supabaseAdmin = getSupabaseAdmin();
+
+    const { data, error } = await supabaseAdmin
       .from("lumen_reports")
-      .select("id")
-      .eq("public_id", publicId)
-      .maybeSingle();
-
-    if (reportError || !report) {
-      return NextResponse.json(
-        { error: "Report not found." },
-        { status: 404 }
-      );
-    }
-
-    const { error: insertError } = await supabaseAdmin
-      .from("lumen_leads")
       .insert({
-        report_id: report.id,
-        email,
-        company,
-        role,
-        spend_band: spendBand,
-      });
+        report: reportData,
+      })
+      .select("public_id")
+      .single();
 
-    if (insertError) {
-      console.error("Lead save failed:", insertError.message);
+    if (error) {
+      console.error("Report save failed:", error.message);
+
       return NextResponse.json(
-        { error: "Unable to save your details." },
+        { success: false, error: "Unable to save report." },
         { status: 500 }
       );
     }
 
-    // Send a confirmation email when Resend is configured.
-    const resendKey = process.env.RESEND_API_KEY;
-    const fromEmail = process.env.RESEND_FROM_EMAIL;
-
-    if (resendKey && fromEmail) {
-      try {
-        const resend = new Resend(resendKey);
-
-        await resend.emails.send({
-          from: fromEmail,
-          to: email,
-          subject: "Your Lumen cost analysis",
-          text: `Thank you for using Lumen. Your report is available at ${process.env.NEXT_PUBLIC_APP_URL ?? "your Lumen website"}/report/${publicId}`,
-        });
-      } catch (emailError) {
-        // The lead is already safely stored; email delivery can be retried.
-        console.error("Confirmation email failed:", emailError);
-      }
+    if (!data?.public_id) {
+      return NextResponse.json(
+        { success: false, error: "Report ID was not generated." },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({
+      success: true,
+      publicId: data.public_id,
+      url: `/report/${data.public_id}`,
+    });
   } catch (error) {
-    console.error("Lead API error:", error);
+    console.error("Report save error:", error);
 
     return NextResponse.json(
-      { error: "Unable to process your request." },
-      { status: 400 }
+      { success: false, error: "Unable to process report." },
+      { status: 500 }
     );
   }
 }

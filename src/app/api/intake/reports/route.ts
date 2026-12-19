@@ -1,81 +1,31 @@
 
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "../../../../lib/supabase-admin";
+import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
+
 
 const MAX_BODY_SIZE = 50_000;
 
-type ReportPayload = {
-  workloads: unknown[];
-  totals: {
-    currentCost: number;
-    alternativeCost: number;
-    optimizedCost: number;
-    savings: number;
-    annualSavings: number;
-    savingsPercent: number;
-    cacheSavings: number;
-    batchSavings: number;
-  };
-};
-
-function isValidPayload(value: unknown): value is ReportPayload {
-  if (
-    !value ||
-    typeof value !== "object" ||
-    Array.isArray(value)
-  ) {
-    return false;
-  }
-
-  const data = value as Record<string, unknown>;
-
-  if (
-    !Array.isArray(data.workloads) ||
-    data.workloads.length < 1 ||
-    data.workloads.length > 50
-  ) {
-    return false;
-  }
-
-  if (
-    !data.totals ||
-    typeof data.totals !== "object" ||
-    Array.isArray(data.totals)
-  ) {
-    return false;
-  }
-
-  const totals = data.totals as Record<string, unknown>;
-
-  const fields = [
-    "currentCost",
-    "alternativeCost",
-    "optimizedCost",
-    "savings",
-    "annualSavings",
-    "savingsPercent",
-    "cacheSavings",
-    "batchSavings",
-  ];
-
-  return fields.every(
-    (field) =>
-      typeof totals[field] === "number" &&
-      Number.isFinite(totals[field]) &&
-      (totals[field] as number) >= 0
-  );
-}
-
 export async function POST(request: NextRequest) {
   try {
-    const bodyText = await request.text();
+    const contentLength = Number(
+      request.headers.get("content-length") ?? 0
+    );
+
+    if (contentLength > MAX_BODY_SIZE) {
+      return NextResponse.json(
+        { success: false, error: "Request body is too large." },
+        { status: 413 }
+      );
+    }
+
+    const rawBody = await request.text();
 
     if (
-      new TextEncoder().encode(bodyText).byteLength >
+      new TextEncoder().encode(rawBody).byteLength >
       MAX_BODY_SIZE
     ) {
       return NextResponse.json(
-        { error: "Report is too large." },
+        { success: false, error: "Request body is too large." },
         { status: 413 }
       );
     }
@@ -83,32 +33,107 @@ export async function POST(request: NextRequest) {
     let body: unknown;
 
     try {
-      body = JSON.parse(bodyText);
+      body = JSON.parse(rawBody);
     } catch {
       return NextResponse.json(
-        { error: "Invalid JSON request." },
+        { success: false, error: "Invalid JSON request." },
         { status: 400 }
       );
     }
 
-    if (!isValidPayload(body)) {
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
       return NextResponse.json(
-        { error: "Invalid report data." },
+        { success: false, error: "Invalid report data." },
         { status: 400 }
       );
     }
+
+    const input = body as Record<string, unknown>;
+    const report = input.report;
+
+    if (
+      !report ||
+      typeof report !== "object" ||
+      Array.isArray(report)
+    ) {
+      return NextResponse.json(
+        { success: false, error: "A valid report is required." },
+        { status: 400 }
+      );
+    }
+
+    const reportData = report as Record<string, unknown>;
+    const workloads = reportData.workloads;
+
+    if (
+      !Array.isArray(workloads) ||
+      workloads.length < 1 ||
+      workloads.length > 50
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Report must contain between 1 and 50 workloads.",
+        },
+        { status: 400 }
+      );
+    }
+
+    const numericFields = [
+      "currentCost",
+      "alternativeCost",
+      "optimizedCost",
+      "savings",
+      "annualSavings",
+      "savingsPercent",
+      "cacheSavings",
+      "batchSavings",
+    ];
+
+    for (const field of numericFields) {
+      const value = reportData[field];
+
+      if (
+        typeof value !== "number" ||
+        !Number.isFinite(value) ||
+        value < 0
+      ) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Invalid or missing numeric field: ${field}.`,
+          },
+          { status: 400 }
+        );
+      }
+    }
+
+    const supabaseAdmin = getSupabaseAdmin();
 
     const { data, error } = await supabaseAdmin
       .from("lumen_reports")
-      .insert({ report: body })
+      .insert({
+        report: reportData,
+      })
       .select("public_id")
       .single();
 
-    if (error || !data) {
-      console.error("Report save failed:", error?.message);
+    if (error) {
+      console.error("Report save failed:", error.message);
 
       return NextResponse.json(
-        { error: "Unable to save report." },
+        { success: false, error: "Unable to save report." },
+        { status: 500 }
+      );
+    }
+
+    if (!data?.public_id) {
+      return NextResponse.json(
+        { success: false, error: "Report ID was not generated." },
         { status: 500 }
       );
     }
@@ -119,10 +144,10 @@ export async function POST(request: NextRequest) {
       url: `/report/${data.public_id}`,
     });
   } catch (error) {
-    console.error("Report API error:", error);
+    console.error("Report save error:", error);
 
     return NextResponse.json(
-      { error: "Unable to process report." },
+      { success: false, error: "Unable to process report." },
       { status: 500 }
     );
   }
