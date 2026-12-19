@@ -1,43 +1,114 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../../lib/supabase-admin";
 
+const MAX_BODY_SIZE = 50_000;
 
-export async function GET(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+type ReportPayload = {
+  workloads: unknown[];
+  totals: {
+    currentCost: number;
+    alternativeCost: number;
+    optimizedCost: number;
+    savings: number;
+    annualSavings: number;
+    savingsPercent: number;
+    cacheSavings: number;
+    batchSavings: number;
+  };
+};
+
+function isValidPayload(value: unknown): value is ReportPayload {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return false;
+  }
+
+  const data = value as Record<string, unknown>;
+
+  if (
+    !Array.isArray(data.workloads) ||
+    data.workloads.length < 1 ||
+    data.workloads.length > 50
+  ) {
+    return false;
+  }
+
+  if (
+    !data.totals ||
+    typeof data.totals !== "object" ||
+    Array.isArray(data.totals)
+  ) {
+    return false;
+  }
+
+  const totals = data.totals as Record<string, unknown>;
+
+  const fields = [
+    "currentCost",
+    "alternativeCost",
+    "optimizedCost",
+    "savings",
+    "annualSavings",
+    "savingsPercent",
+    "cacheSavings",
+    "batchSavings",
+  ];
+
+  return fields.every(
+    (field) =>
+      typeof totals[field] === "number" &&
+      Number.isFinite(totals[field]) &&
+      (totals[field] as number) >= 0
+  );
+}
+
+export async function POST(request: NextRequest) {
   try {
-    const { id } = await params;
+    const contentLength = Number(
+      request.headers.get("content-length") ?? 0
+    );
 
-    if (!/^[a-f0-9]{32}$/.test(id)) {
+    if (contentLength > MAX_BODY_SIZE) {
       return NextResponse.json(
-        { error: "Report not found." },
-        { status: 404 }
+        { error: "Report is too large." },
+        { status: 413 }
+      );
+    }
+
+    const body: unknown = await request.json();
+
+    if (!isValidPayload(body)) {
+      return NextResponse.json(
+        { error: "Invalid report data." },
+        { status: 400 }
       );
     }
 
     const { data, error } = await supabaseAdmin
       .from("lumen_reports")
-      .select("report, created_at")
-      .eq("public_id", id)
-      .maybeSingle();
+      .insert({ report: body })
+      .select("public_id")
+      .single();
 
     if (error || !data) {
+      console.error("Report save failed:", error?.message);
+
       return NextResponse.json(
-        { error: "Report not found." },
-        { status: 404 }
+        { error: "Unable to save report." },
+        { status: 500 }
       );
     }
 
     return NextResponse.json({
-      report: data.report,
-      createdAt: data.created_at,
+      success: true,
+      publicId: data.public_id,
+      url: `/report/${data.public_id}`,
     });
-  } catch {
+  } catch (error) {
+    console.error("Report API error:", error);
+
     return NextResponse.json(
-      { error: "Unable to retrieve report." },
-      { status: 500 }
+      { error: "Invalid request." },
+      { status: 400 }
     );
   }
 }
