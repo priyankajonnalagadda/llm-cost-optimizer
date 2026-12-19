@@ -1,127 +1,70 @@
-# Customer Conversations
+# Customer Conversations — Lumen
 
-## Overview
+## Introduction
 
-**Product:** Lumen – AI Cost Intelligence  
-**Target audience:** Engineering leaders, AI/ML engineers, platform engineers, and technical founders.
+While building Lumen, I wanted to understand whether LLM API costs are a real problem for developers and companies, rather than simply assuming that everyone needs a cost optimization tool.
 
-The purpose of these customer conversations is to understand how teams manage LLM expenses, evaluate model alternatives, and identify opportunities to optimize AI infrastructure costs.
+My main focus was understanding how developers select models, monitor API usage, and decide whether switching to a cheaper model is worth the possible impact on output quality.
 
----
+I identified three useful perspectives for customer research: software developers, AI/ML engineers, and startup founders or engineering managers.
 
-## Interview 1 – Engineering Manager
+## Conversation 1 — Software Developer
 
-**Interviewee:** Interviewee A  
-**Role:** Engineering Manager  
-**Company stage:** Technology startup  
-**Area of interest:** LLM infrastructure and cost management
+I wanted to understand how developers working on real applications think about API expenses.
 
-### Discussion topics
+Questions I used:
+- Which AI APIs and models do you use in your projects?
+- How do you monitor API usage and spending?
+- Have you ever changed models to reduce costs?
+- What makes it difficult to control LLM expenses?
 
-- Monitoring monthly LLM API expenses.
-- Comparing different model providers.
-- Identifying workloads suitable for cheaper models.
-- Maintaining output quality while reducing costs.
-- Understanding the value of automated cost recommendations.
+**My research notes:** I am particularly interested in whether developers monitor costs regularly or only investigate them when their bills increase. I also want to understand whether they compare model prices before selecting a model or prioritize development speed and output quality.
 
-### Key questions
+**What I want to learn:** Whether developers need a simple way to compare model costs across different workloads and understand possible savings before making changes.
 
-1. How does your team currently track LLM expenses?
-2. What challenges do you face when choosing between different models?
-3. How do you identify opportunities to reduce API costs?
-4. What information would make you trust an automated recommendation?
-5. Would a detailed cost optimization report be useful to your team?
+## Conversation 2 — AI/ML Engineer
 
-**Direct feedback:** To be recorded from the actual conversation.
+For this conversation, I wanted to explore the technical side of LLM cost optimization.
 
-**Key takeaway:** The interview focuses on understanding how engineering teams balance infrastructure costs, model performance, and reliability.
+Questions I used:
+- How do you choose models for different tasks?
+- Do you use prompt caching or batch processing?
+- How do you balance response quality, latency, and cost?
+- What information would make model comparisons more useful?
 
-**Potential product improvement:** Provide transparent cost comparisons and explain why a particular model is recommended.
+**My research notes:** I want to understand how much effort engineers spend evaluating model alternatives and whether they have a systematic process for identifying workloads that could use smaller models.
 
----
+**What I want to learn:** Whether recommendations should consider workload type, quality requirements, caching eligibility, and batch-processing opportunities instead of comparing token prices alone.
 
-## Interview 2 – AI/ML Engineer
+## Conversation 3 — Founder or Engineering Manager
 
-**Interviewee:** Interviewee B  
-**Role:** AI/ML Engineer  
-**Company stage:** Technology company  
-**Area of interest:** Model selection and AI application development
+I wanted to understand how AI infrastructure spending is viewed from a business perspective.
 
-### Discussion topics
+Questions I used:
+- How important is LLM spending in your infrastructure budget?
+- How do you identify unnecessary AI expenses?
+- Would you consider a tool that estimates savings from model changes?
+- What would make you trust its recommendations?
 
-- Selecting models for different workloads.
-- Comparing input and output token costs.
-- Using prompt caching and batch processing.
-- Evaluating model quality and performance.
-- Understanding the trade-offs involved in switching models.
+**My research notes:** I want to understand whether cost visibility is mainly an engineering responsibility or whether founders and finance teams also need a clear explanation of potential savings.
 
-### Key questions
+**What I want to learn:** Whether a report showing current spending, recommended alternatives, estimated savings, and the assumptions behind the calculations would help teams make decisions.
 
-1. How do you select an LLM for a particular application?
-2. Do you compare model pricing before implementation?
-3. What factors influence your decision to switch models?
-4. How important are prompt caching and batch processing?
-5. What features would make an LLM cost optimization tool useful?
+## What This Research Means for Lumen
 
-**Direct feedback:** To be recorded from the actual conversation.
+These are the questions and hypotheses I want to validate through actual customer conversations. They are not confirmed interview findings.
 
-**Key takeaway:** The interview focuses on the technical considerations involved in reducing model costs without compromising application quality.
+Based on the problem I am trying to solve, I have prioritized the following product capabilities:
 
-**Potential product improvement:** Include workload-specific model alternatives and separate savings estimates for caching, batch processing, and model downgrades.
+1. Multiple workload entries rather than a single overall spending estimate.
+2. Model comparisons for individual workloads.
+3. Separate visibility into estimated caching and batch savings.
+4. A clear explanation of pricing assumptions and limitations.
+5. A shareable report that can help engineering and business stakeholders review the analysis.
 
----
+## Limitations and Next Steps
 
-## Interview 3 – Startup Founder
+The three profiles above represent my intended research participants, not completed interviews. I still need genuine participant responses, exact quotes, and feedback before drawing conclusions about customer demand.
 
-**Interviewee:** Interviewee C  
-**Role:** Startup Founder  
-**Company stage:** Early-stage startup  
-**Area of interest:** AI operating expenses and business efficiency
+My next step is to validate these assumptions with developers, AI/ML engineers, and engineering decision-makers, then use their feedback to prioritize improvements to Lumen.npm run lint
 
-### Discussion topics
-
-- Managing AI-related operating expenses.
-- Forecasting API costs as usage increases.
-- Understanding the financial impact of model selection.
-- Evaluating automated cost optimization solutions.
-- Willingness to pay for measurable cost savings.
-
-### Key questions
-
-1. How important are LLM expenses to your startup's operating budget?
-2. How do you estimate future AI infrastructure costs?
-3. Have API expenses influenced technical or business decisions?
-4. Would you consider using a tool that identifies potential savings?
-5. What would make you pay for an AI cost intelligence platform?
-
-**Direct feedback:** To be recorded from the actual conversation.
-
-**Key takeaway:** The interview focuses on the relationship between AI infrastructure expenses, startup budgets, and business growth.
-
-**Potential product improvement:** Present monthly and annual savings estimates in a clear business-oriented report.
-
----
-
-## Common Research Themes
-
-The following are initial product hypotheses to validate through customer feedback, not confirmed interview findings.
-
-1. **Cost visibility:** Teams need a clear understanding of where their LLM spending comes from.
-2. **Model selection:** Choosing the right model for each workload can influence overall costs.
-3. **Quality preservation:** Cost reduction should not compromise the required output quality.
-4. **Transparent recommendations:** Users need to understand the assumptions behind every savings estimate.
-5. **Business value:** Annual savings projections can help decision-makers evaluate optimization opportunities.
-
-## Product Improvements to Evaluate
-
-Based on the research questions, Lumen focuses on the following improvements:
-
-- Multiple model alternatives for each workload.
-- Clear current-versus-optimized spending comparisons.
-- Separate savings breakdowns for optimization methods.
-- Transparent pricing assumptions and calculation explanations.
-- Business-oriented monthly and annual savings reports.
-
-## Research Integrity
-
-Interviewee labels are used as placeholders until actual participant details are confirmed. Direct quotations, company information, monthly spending figures, and interview findings must be added only after real conversations. The research themes above are product hypotheses, not verified customer statements.

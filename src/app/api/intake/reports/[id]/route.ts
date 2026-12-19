@@ -1,114 +1,87 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../../lib/supabase-admin";
 
-const MAX_BODY_SIZE = 50_000;
-
-type ReportPayload = {
-  workloads: unknown[];
-  totals: {
-    currentCost: number;
-    alternativeCost: number;
-    optimizedCost: number;
-    savings: number;
-    annualSavings: number;
-    savingsPercent: number;
-    cacheSavings: number;
-    batchSavings: number;
-  };
+type RouteContext = {
+  params: Promise<{
+    id: string;
+  }>;
 };
 
-function isValidPayload(value: unknown): value is ReportPayload {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-
-  const data = value as Record<string, unknown>;
-
-  if (
-    !Array.isArray(data.workloads) ||
-    data.workloads.length < 1 ||
-    data.workloads.length > 50
-  ) {
-    return false;
-  }
-
-  if (
-    !data.totals ||
-    typeof data.totals !== "object" ||
-    Array.isArray(data.totals)
-  ) {
-    return false;
-  }
-
-  const totals = data.totals as Record<string, unknown>;
-
-  const fields = [
-    "currentCost",
-    "alternativeCost",
-    "optimizedCost",
-    "savings",
-    "annualSavings",
-    "savingsPercent",
-    "cacheSavings",
-    "batchSavings",
-  ];
-
-  return fields.every(
-    (field) =>
-      typeof totals[field] === "number" &&
-      Number.isFinite(totals[field]) &&
-      (totals[field] as number) >= 0
-  );
-}
-
-export async function POST(request: NextRequest) {
+export async function GET(
+  _request: NextRequest,
+  context: RouteContext
+) {
   try {
-    const contentLength = Number(
-      request.headers.get("content-length") ?? 0
-    );
+    // Get the public report ID from the URL.
+    const { id } = await context.params;
 
-    if (contentLength > MAX_BODY_SIZE) {
+    // Validate the report ID.
+    if (!id || !/^[a-f0-9]{32}$/i.test(id)) {
       return NextResponse.json(
-        { error: "Report is too large." },
-        { status: 413 }
-      );
-    }
-
-    const body: unknown = await request.json();
-
-    if (!isValidPayload(body)) {
-      return NextResponse.json(
-        { error: "Invalid report data." },
+        {
+          success: false,
+          error: "Invalid report ID.",
+        },
         { status: 400 }
       );
     }
 
+    // Retrieve the report from Supabase.
     const { data, error } = await supabaseAdmin
       .from("lumen_reports")
-      .insert({ report: body })
-      .select("public_id")
-      .single();
+      .select("public_id, report, created_at")
+      .eq("public_id", id)
+      .maybeSingle();
 
-    if (error || !data) {
-      console.error("Report save failed:", error?.message);
+    // Handle database errors.
+    if (error) {
+      console.error("Report retrieval failed:", error.message);
 
       return NextResponse.json(
-        { error: "Unable to save report." },
+        {
+          success: false,
+          error: "Unable to retrieve report.",
+        },
         { status: 500 }
       );
     }
 
-    return NextResponse.json({
-      success: true,
-      publicId: data.public_id,
-      url: `/report/${data.public_id}`,
-    });
+    // Handle reports that do not exist.
+    if (!data) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Report not found.",
+        },
+        { status: 404 }
+      );
+    }
+
+    // Return the public report.
+    return NextResponse.json(
+      {
+        success: true,
+        publicId: data.public_id,
+        report: data.report,
+        createdAt: data.created_at ?? null,
+      },
+      {
+        status: 200,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
+    );
   } catch (error) {
-    console.error("Report API error:", error);
+    console.error("Report retrieval error:", error);
 
     return NextResponse.json(
-      { error: "Invalid request." },
-      { status: 400 }
+      {
+        success: false,
+        error: "Unable to retrieve report.",
+      },
+      { status: 500 }
     );
   }
 }

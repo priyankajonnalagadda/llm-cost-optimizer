@@ -261,6 +261,9 @@ export default function ResultsPage() {
 
   const [workloads, setWorkloads] = useState<Workload[]>([]);
   const [loading, setLoading] = useState(true);
+  const [savingReport, setSavingReport] = useState(false);
+const [shareUrl, setShareUrl] = useState("");
+const [saveError, setSaveError] = useState("");
 
   // Global default model; each workload can override it below.
   const [selectedModel, setSelectedModel] =
@@ -394,6 +397,53 @@ setWorkloads([parsed]);
   const unsupportedCount =
     workloads.length - results.length;
 
+    const handleSaveReport = async () => {
+  setSavingReport(true);
+  setSaveError("");
+  setShareUrl("");
+
+  try {
+    const response = await fetch("/api/intake/reports", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        workloads: results.map((result) => ({
+          ...result.workload,
+          recommendedModel:
+            selectedModels[result.workloadIndex] ?? selectedModel,
+          currentCost: result.currentCost,
+          alternativeCost: result.alternativeCost,
+          cacheSavings: result.cacheSavings,
+          batchSavings: result.batchSavings,
+          optimizedCost: result.optimizedCost,
+          savings: result.savings,
+        })),
+        totals,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Unable to save report.");
+    }
+
+    setShareUrl(
+      `${window.location.origin}${data.url}`
+    );
+  } catch (error) {
+    setSaveError(
+      error instanceof Error
+        ? error.message
+        : "Unable to save report."
+    );
+  } finally {
+    setSavingReport(false);
+  }
+};
+
   if (loading) {
     return (
       <main className="min-h-screen bg-[#090c0b] text-white flex items-center justify-center">
@@ -454,8 +504,46 @@ setWorkloads([parsed]);
           >
             ← Edit Workloads
           </button>
+          <button
+  onClick={handleSaveReport}
+  disabled={savingReport}
+  className="bg-lime-300 text-black rounded-xl px-5 py-3 font-bold disabled:opacity-50"
+>
+  {savingReport ? "Saving..." : "Save & Share Report"}
+</button>
         </header>
+{saveError && (
+  <div className="rounded-xl border border-red-500/40 bg-red-950/30 p-4 text-red-300">
+    {saveError}
+  </div>
+)}
 
+{shareUrl && (
+  <section className="rounded-2xl border border-lime-300/30 bg-[#121815] p-6 space-y-3">
+    <h2 className="text-xl font-bold text-lime-300">
+      Report saved successfully!
+    </h2>
+
+    <p className="text-sm text-gray-400">
+      Your shareable report link:
+    </p>
+
+    <div className="flex flex-wrap gap-3">
+      <input
+        readOnly
+        value={shareUrl}
+        className="min-w-0 flex-1 rounded-xl border border-gray-700 bg-[#090c0b] p-3 text-white"
+      />
+
+      <button
+        onClick={() => navigator.clipboard.writeText(shareUrl)}
+        className="rounded-xl bg-lime-300 px-5 py-3 font-bold text-black"
+      >
+        Copy Link
+      </button>
+    </div>
+  </section>
+)}
         {/* WORKLOAD COUNT */}
 
         <section className="bg-[#121815] border border-gray-800 rounded-2xl p-5">
