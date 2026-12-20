@@ -1,95 +1,22 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { getSupabaseAdmin } from "../../../../../lib/supabase-admin";
 
+type RouteContext = {
+  params: Promise<{ id: string }>;
+};
 
-const MAX_BODY_SIZE = 50_000;
-
-const NUMERIC_FIELDS = [
-  "currentCost",
-  "alternativeCost",
-  "optimizedCost",
-  "savings",
-  "annualSavings",
-  "savingsPercent",
-  "cacheSavings",
-  "batchSavings",
-] as const;
-
-function isValidReport(value: unknown): boolean {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    return false;
-  }
-
-  const report = value as Record<string, unknown>;
-
-  if (
-    !Array.isArray(report.workloads) ||
-    report.workloads.length < 1 ||
-    report.workloads.length > 50
-  ) {
-    return false;
-  }
-
-  if (
-    !report.totals ||
-    typeof report.totals !== "object" ||
-    Array.isArray(report.totals)
-  ) {
-    return false;
-  }
-
-  const totals = report.totals as Record<string, unknown>;
-
-  return NUMERIC_FIELDS.every((field) => {
-    const amount = totals[field];
-
-    return (
-      typeof amount === "number" &&
-      Number.isFinite(amount) &&
-      amount >= 0
-    );
-  });
-}
-
-export async function POST(request: NextRequest) {
+export async function GET(
+  _request: Request,
+  context: RouteContext
+) {
   try {
-    const contentLength = Number(
-      request.headers.get("content-length") ?? 0
-    );
+    const { id } = await context.params;
 
-    if (contentLength > MAX_BODY_SIZE) {
+    // Validate the public report ID.
+    if (!/^[a-f0-9]{32}$/i.test(id)) {
       return NextResponse.json(
-        { success: false, error: "Request body is too large." },
-        { status: 413 }
-      );
-    }
-
-    const rawBody = await request.text();
-
-    if (
-      new TextEncoder().encode(rawBody).byteLength > MAX_BODY_SIZE
-    ) {
-      return NextResponse.json(
-        { success: false, error: "Request body is too large." },
-        { status: 413 }
-      );
-    }
-
-    let body: unknown;
-
-    try {
-      body = JSON.parse(rawBody);
-    } catch {
-      return NextResponse.json(
-        { success: false, error: "Invalid JSON request." },
-        { status: 400 }
-      );
-    }
-
-    if (!isValidReport(body)) {
-      return NextResponse.json(
-        { success: false, error: "Invalid report data." },
+        { success: false, error: "Invalid report ID." },
         { status: 400 }
       );
     }
@@ -98,24 +25,29 @@ export async function POST(request: NextRequest) {
 
     const { data, error } = await supabaseAdmin
       .from("lumen_reports")
-      .insert({
-        report: body,
-      })
-      .select("public_id")
-      .single();
+      .select("public_id, report, created_at")
+      .eq("public_id", id)
+      .maybeSingle();
 
     if (error) {
-      console.error("Report save failed:", error.message);
+      console.error("Report retrieval failed:", error.message);
 
       return NextResponse.json(
-        { success: false, error: "Unable to save report." },
+        { success: false, error: "Unable to retrieve report." },
         { status: 500 }
       );
     }
 
-    if (!data?.public_id) {
+    if (!data) {
       return NextResponse.json(
-        { success: false, error: "Report ID was not generated." },
+        { success: false, error: "Report not found." },
+        { status: 404 }
+      );
+    }
+
+    if (!data.report) {
+      return NextResponse.json(
+        { success: false, error: "Report data is unavailable." },
         { status: 500 }
       );
     }
@@ -123,13 +55,14 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       publicId: data.public_id,
-      url: `/report/${data.public_id}`,
+      report: data.report,
+      createdAt: data.created_at,
     });
   } catch (error) {
-    console.error("Report API error:", error);
+    console.error("Public report API error:", error);
 
     return NextResponse.json(
-      { success: false, error: "Unable to process report." },
+      { success: false, error: "Unable to load public report." },
       { status: 500 }
     );
   }

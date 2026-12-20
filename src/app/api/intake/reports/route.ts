@@ -4,77 +4,85 @@ import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
 
 const MAX_BODY_SIZE = 50_000;
 
+type ReportData = {
+  totals: Record<string, unknown>;
+  workloads: unknown[];
+  [key: string]: unknown;
+};
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export async function POST(request: NextRequest) {
   try {
+    // Check request size before parsing.
     const rawBody = await request.text();
 
     if (new TextEncoder().encode(rawBody).length > MAX_BODY_SIZE) {
       return NextResponse.json(
-        { success: false, error: "Request is too large." },
+        { success: false, error: "Request body is too large." },
         { status: 413 }
       );
     }
 
-    let body: Record<string, unknown>;
+    let body: unknown;
 
     try {
       body = JSON.parse(rawBody);
     } catch {
       return NextResponse.json(
-        { success: false, error: "Invalid JSON request." },
+        { success: false, error: "Invalid JSON request body." },
         { status: 400 }
       );
     }
 
-    // Accept both { report: {...} } and the direct Results page payload.
-    const reportData =
-      body.report && typeof body.report === "object"
-        ? (body.report as Record<string, unknown>)
-        : body;
-
-    const workloads = reportData.workloads;
-    const totals = reportData.totals;
-
-    if (
-      !Array.isArray(workloads) ||
-      workloads.length < 1 ||
-      workloads.length > 50 ||
-      !totals ||
-      typeof totals !== "object" ||
-      Array.isArray(totals)
-    ) {
+    if (!isObject(body)) {
       return NextResponse.json(
         { success: false, error: "A valid report is required." },
         { status: 400 }
       );
     }
 
-    const totalsObject = totals as Record<string, unknown>;
+    // Support both { totals, workloads } and { report: { totals, workloads } }.
+    const reportData = (isObject(body.report) ? body.report : body) as ReportData;
 
-    // Ensure all supplied total values are finite, non-negative numbers.
-    for (const [key, value] of Object.entries(totalsObject)) {
+    if (
+      !isObject(reportData.totals) ||
+      !Array.isArray(reportData.workloads) ||
+      reportData.workloads.length < 1 ||
+      reportData.workloads.length > 50
+    ) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "A valid report with totals and 1–50 workloads is required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Validate numeric values in the totals object.
+    for (const [key, value] of Object.entries(reportData.totals)) {
       if (
         typeof value !== "number" ||
         !Number.isFinite(value) ||
         value < 0
       ) {
         return NextResponse.json(
-          { success: false, error: `Invalid report total: ${key}` },
+          {
+            success: false,
+            error: `Invalid numeric total: ${key}.`,
+          },
           { status: 400 }
         );
       }
     }
 
-    if (
-      !workloads.every(
-        (item) =>
-          item !== null &&
-          typeof item === "object" &&
-          !Array.isArray(item)
-      )
-    ) {
+    // Validate that every workload is an object.
+    if (!reportData.workloads.every(isObject)) {
       return NextResponse.json(
-        { success: false, error: "Invalid workload data." },
+        { success: false, error: "One or more workloads are invalid." },
         { status: 400 }
       );
     }
@@ -90,20 +98,28 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
-      console.error("Report save error:", error);
+      console.error("Supabase report insert error:", error.message);
 
       return NextResponse.json(
-        { success: false, error: "Unable to save report." },
+        { success: false, error: "Could not save the report." },
         { status: 500 }
       );
     }
 
-    const publicId = data.public_id;
+    if (!data?.public_id) {
+      return NextResponse.json(
+        { success: false, error: "Report was saved without a public ID." },
+        { status: 500 }
+      );
+    }
+
+    const baseUrl =
+      process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
 
     return NextResponse.json({
       success: true,
-      publicId,
-      url: `/report/${publicId}`,
+      publicId: data.public_id,
+      url: `${baseUrl.replace(/\/$/, "")}/report/${data.public_id}`,
     });
   } catch (error) {
     console.error("Report API error:", error);
