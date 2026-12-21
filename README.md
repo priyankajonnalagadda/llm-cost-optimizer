@@ -6,15 +6,11 @@ Lumen is a project I built to help teams understand how much they spend on AI wo
 
 The main idea behind Lumen is simple: choosing an AI model should not be based on performance alone. Cost, workload requirements, and usage patterns also matter.
 
-## Live Application
+## Project Links
 
-- **Live Demo:** https://llm-cost-optimizer-two.vercel.app
-
-## Demo Video
-
-[Watch Lumen Project Demo](https://drive.google.com/file/d/1SunPLzg_MRm5i4ySTaIFGE8budXD8_N5/view?usp=sharing)
-
-- **GitHub Repository:** https://github.com/priyankajonnalagadda/llm-cost-optimizer
+- **Live Application:** [Lumen – AI Cost Intelligence](https://llm-cost-optimizer-two.vercel.app)
+- **Demo Video:** [Watch Lumen Project Demo](https://drive.google.com/file/d/1SunPLzg_MRm5i4ySTaIFGE8budXD8_N5/view?usp=sharing)
+- **GitHub Repository:** [View Source Code](https://github.com/priyankajonnalagadda/llm-cost-optimizer)
 
 ## Screenshots
 
