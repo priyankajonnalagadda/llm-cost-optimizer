@@ -37,19 +37,17 @@ The following screenshots show the main parts of the application.
 
 ### Landing Page
 
-![Lumen Landing Page]("C:\Users\priya\Downloads\WhatsApp Image 2026-12-21 at 10.47.14 AM.jpeg")
+### Landing Page
+![Lumen Landing Page](public/screenshots/landing-page.jpeg)
 
 ### Workload Analysis
-
-![Workload Analysis]("C:\Users\priya\Downloads\WhatsApp Image 2026-12-21 at 10.47.15 AM.jpeg")
+![Workload Analysis](public/screenshots/workload-analysis.jpeg)
 
 ### Optimization Results
-
-![Optimization Results]("C:\Users\priya\Downloads\WhatsApp Image 2026-12-21 at 10.47.14 AM (1).jpeg")
+![Optimization Results](public/screenshots/optimization-results.jpeg)
 
 ### Public Cost Report
-
-![Public Cost Report]("C:\Users\priya\Downloads\WhatsApp Image 2026-12-21 at 10.47.15 AM (1).jpeg")
+![Public Cost Report](public/screenshots/public-report.jpeg)
 
 ---
 
