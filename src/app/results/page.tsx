@@ -430,9 +430,7 @@ setWorkloads([parsed]);
       throw new Error(data.error || "Unable to save report.");
     }
 
-    setShareUrl(
-      `${window.location.origin}${data.url}`
-    );
+   setShareUrl(data.url);
   } catch (error) {
     setSaveError(
       error instanceof Error
