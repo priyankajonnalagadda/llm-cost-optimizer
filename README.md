@@ -1,230 +1,121 @@
 # Lumen – AI Cost Intelligence
 
-**A practical tool to understand LLM spending and find opportunities to reduce it.**
+**Understand your AI spending. Find practical ways to reduce it.**
 
-[Live Demo](https://llm-cost-optimizer-two.vercel.app) · [GitHub Repository](https://github.com/priyankajonnalagadda/llm-cost-optimizer)
+Lumen is a project I built to help teams understand how much they spend on AI workloads and explore ways to reduce those costs. It takes workload information, estimates current LLM expenses, compares alternative model costs, and presents potential savings in one place.
 
----
-
-## About the Project
-
-I built Lumen to explore a problem that comes with using large language models in real applications: API costs can increase quickly as request volume and token usage grow.
-
-Choosing a model is not only about its capabilities. The number of requests, input and output tokens, repeated prompts, and workload requirements also affect the overall cost.
-
-Lumen helps users enter their AI workload details, estimate their current monthly spending, compare alternative models, and understand where potential savings might come from.
-
-The main goal was to bring workload information and cost calculations together in one place instead of making users calculate everything manually.
+The main idea behind Lumen is simple: choosing an AI model should not be based on performance alone. Cost, workload requirements, and usage patterns also matter.
 
 ## Live Application
 
-**Try Lumen:** https://llm-cost-optimizer-two.vercel.app
-
-The application follows this workflow:
-
-1. Enter workload information manually or describe the workload in plain English.
-2. Extract and review the workload details.
-3. Analyze estimated monthly LLM costs.
-4. Compare alternative model options.
-5. Review possible optimization strategies.
-6. Save and share the generated report.
+- **Live Demo:** https://llm-cost-optimizer-two.vercel.app
+- **GitHub Repository:** https://github.com/priyankajonnalagadda/llm-cost-optimizer
 
 ## Screenshots
 
-The following screenshots show the main parts of the application.
+Here are some screenshots of the application and its main features.
 
-<!-- Add your actual screenshot files from public/screenshots/ -->
+### 1. Landing Page
 
-### Landing Page
-
-### Landing Page
 ![Lumen Landing Page](public/screenshots/landing-page.jpeg)
 
-### Workload Analysis
+### 2. Workload Analysis
+
 ![Workload Analysis](public/screenshots/workload-analysis.jpeg)
 
-### Optimization Results
+### 3. Optimization Results
+
 ![Optimization Results](public/screenshots/optimization-results.jpeg)
 
-### Public Cost Report
+### 4. Public Cost Report
+
 ![Public Cost Report](public/screenshots/public-report.jpeg)
 
----
+## What I Built
 
-## Features
+I developed Lumen around the following features:
 
 ### 1. Workload Input and Extraction
 
-Users can describe their AI application in plain English or enter workload details manually.
+- Enter AI workload details manually.
+- Describe workloads using natural language.
+- Extract workload information from the description.
+- Review workload details before running the cost analysis.
 
-The application extracts structured information and validates the input before using it for cost calculations. Users can review and edit the extracted values.
+### 2. Multiple AI Providers and Models
 
-### 2. Multiple Workloads
+The application supports model cost comparisons across provider families, including:
 
-Users can configure and analyze more than one workload.
+- OpenAI
+- Anthropic
+- Google Gemini
+- Mistral
+- DeepSeek
+- Hosted open-weight models
 
-Each workload can include:
+### 3. Cost Analysis
 
-- AI provider and model
-- Monthly request volume
-- Average input tokens
-- Average output tokens
-- Task and quality requirements
-- Repeated input percentage
-- Requests that can wait for batch processing
+Lumen estimates monthly AI expenses using workload information such as:
 
-This makes it possible to estimate spending across different parts of an application.
+- Number of requests per month
+- Input tokens
+- Output tokens
+- Selected provider and model
 
-### 3. Cost Calculation
+It displays the estimated current cost and compares it with the cost of an alternative model.
 
-The cost engine estimates monthly input and output token expenditure using the configured model prices.
+### 4. Cost Optimization
 
-It calculates:
+The application explores different optimization strategies:
 
-- Current monthly cost
-- Estimated optimized monthly cost
-- Monthly savings
-- Annual savings
-- Savings percentage
+- **Model selection:** Compare alternative models based on workload requirements.
+- **Prompt caching:** Estimate possible savings from repeated input tokens.
+- **Batch processing:** Identify workloads that may be suitable for batch processing.
+- **Model routing:** Consider using less expensive models for simpler tasks.
 
-The calculations are performed separately for individual workloads and combined for the overall report.
-
-### 4. Model Comparison
-
-Lumen compares the current model with alternative options and identifies potentially less expensive models for suitable workloads.
-
-The intention is to consider both cost and workload requirements rather than automatically recommending the cheapest available model.
-
-### 5. Optimization Opportunities
-
-The application evaluates different approaches to reducing LLM expenditure:
-
-| Strategy | Purpose |
-|---|---|
-| Model selection | Consider less expensive models for suitable tasks |
-| Prompt caching | Estimate savings from eligible repeated input |
-| Batch processing | Consider discounted processing for requests that can wait |
-| Intelligent routing | Use smaller models for simpler tasks where appropriate |
-
-The actual benefit depends on model capabilities, provider pricing, and workload requirements.
-
-### 6. Results Dashboard
+### 5. Results Dashboard
 
 The results page brings the calculations together and displays:
 
-- Total workloads analyzed
-- Current monthly expenditure
-- Optimized monthly expenditure
+- Current monthly cost
+- Optimized monthly cost
 - Estimated monthly savings
 - Estimated annual savings
 - Savings percentage
-- Individual workload recommendations
+- Workload-level recommendations
 - Caching and batch savings breakdown
 
-### 7. Save and Share Reports
+### 6. Save and Share Reports
 
-Users can save their analysis and receive a unique public report link.
+Users can save their generated reports and access them through a public shareable URL.
 
-I implemented report storage using Supabase and added an API endpoint to retrieve saved reports. This allows someone with the report URL to view the saved cost analysis without repeating the calculation.
+Report data is stored using Supabase, allowing the saved report to be retrieved later.
 
-### 8. Lead Capture
+## How the Application Works
 
-The application also includes lead capture associated with generated reports. This provides a way to follow up with users who are interested in exploring their cost optimization results.
-
----
+1. Open Lumen and navigate to the workload analyzer.
+2. Describe an AI workload or enter the details manually.
+3. Review and configure the workload information.
+4. Run the cost analysis.
+5. Compare current and alternative model costs.
+6. Review the optimization recommendations.
+7. Save the report and share its public link.
 
 ## Technology Stack
 
-| Technology | How I used it |
+| Technology | Purpose |
 |---|---|
-| Next.js 16 | Application structure and API routes |
-| React 19 | Building the user interface |
-| TypeScript | Type-safe application development |
-| Tailwind CSS 4 | Styling and responsive layouts |
-| OpenAI API | Natural-language workload extraction |
-| Zod | Validating structured workload data |
-| Supabase | Storing reports and leads |
-| Vitest | Writing automated tests |
-| GitHub Actions | Running CI checks |
-| Vercel | Deploying the application |
-
----
-
-## How It Works
-
-The main application flow is:
-
-```text
-User enters workload details
-          |
-          v
-Natural-language intake
-          |
-          v
-Structured workload extraction
-          |
-          v
-Input validation
-          |
-          v
-Cost calculation
-          |
-          v
-Model and optimization comparison
-          |
-          v
-Results dashboard
-          |
-          v
-Save report in Supabase
-          |
-          v
-Generate public report URL
-```
-
-The manual input flow is also available, so users can configure workloads without relying on natural-language extraction.
-
-## Cost Calculation
-
-The application estimates monthly LLM costs using request volume, token consumption, and model pricing.
-
-**Input cost**
-
-```text
-Monthly requests × Input tokens per request
-× Input price per million tokens / 1,000,000
-```
-
-**Output cost**
-
-```text
-Monthly requests × Output tokens per request
-× Output price per million tokens / 1,000,000
-```
-
-**Current monthly cost**
-
-```text
-Input cost + Output cost
-```
-
-**Estimated monthly savings**
-
-```text
-Current monthly cost - Optimized monthly cost
-```
-
-**Estimated annual savings**
-
-```text
-Monthly savings × 12
-```
-
-The optimization calculations consider the applicable workload assumptions. Caching and batch processing are not suitable for every request, and actual savings may differ from the estimates.
-
-For the model pricing references and assumptions, see [PRICING_SOURCES.md](PRICING_SOURCES.md) and [MODEL_TIERS.md](MODEL_TIERS.md).
-
----
+| Next.js | Application framework |
+| React | User interface |
+| TypeScript | Type safety |
+| Tailwind CSS | Styling |
+| OpenAI API | AI-assisted workload extraction |
+| Zod | Input validation |
+| Supabase | Report storage and lead data |
+| Vitest | Automated testing |
+| Git and GitHub | Version control |
+| GitHub Actions | Continuous integration |
+| Vercel | Application deployment |
 
 ## Project Structure
 
@@ -237,19 +128,18 @@ llm-cost-optimizer/
 │
 ├── public/
 │   └── screenshots/
+│       ├── landing-page.jpeg
+│       ├── workload-analysis.jpeg
+│       ├── optimization-results.jpeg
+│       └── public-report.jpeg
 │
 ├── src/
 │   ├── app/
 │   │   ├── analyze/
 │   │   ├── api/
 │   │   │   └── intake/
-│   │   │       ├── leads/
-│   │   │       └── reports/
 │   │   ├── report/
-│   │   │   └── [id]/
 │   │   ├── results/
-│   │   ├── globals.css
-│   │   ├── layout.tsx
 │   │   └── page.tsx
 │   │
 │   └── lib/
@@ -268,57 +158,76 @@ llm-cost-optimizer/
 ├── RETRO.md
 ├── TESTS.md
 ├── UNIT_ECONOMICS.md
-│
+├── README.md
 ├── package.json
-├── package-lock.json
-└── README.md
+└── tsconfig.json
 ```
 
-## Run the Project Locally
+## Getting Started
 
-### Requirements
+### Prerequisites
 
-- Node.js 20 or later
+Make sure the following are installed:
+
+- Node.js
 - npm
 - Git
-- OpenAI API key
-- Supabase project for report storage
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/priyankajonnalagadda/llm-cost-optimizer.git
+```
+
+### 2. Navigate to the project
+
+```bash
 cd llm-cost-optimizer
 ```
 
-### 2. Install dependencies
+### 3. Install dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### 4. Configure environment variables
 
-Create a `.env.local` file in the project root:
+Create a `.env.local` file in the root directory.
+
+Add the required variables:
 
 ```env
 OPENAI_API_KEY=your_openai_api_key
+
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 ```
 
-Use your own credentials. Keep secret keys in environment variables and never commit `.env.local` to GitHub.
+For email functionality, configure these optional variables if the email integration is enabled:
 
-### 4. Start the development server
+```env
+RESEND_API_KEY=your_resend_api_key
+RESEND_FROM_EMAIL=your_verified_sender_email
+```
+
+**Important:** Never commit `.env.local` or expose API keys in frontend code or public repositories.
+
+### 5. Run the development server
 
 ```bash
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+Open the application at:
 
-### 5. Run checks
+http://localhost:3000
+
+## Running Checks
+
+Run the following commands before pushing changes:
 
 ```bash
 npm run lint
@@ -326,95 +235,89 @@ npm run test
 npm run build
 ```
 
----
-
-## Testing
-
-I added automated tests for workload validation and cost calculation.
-
-The latest local verification during development showed:
-
-| Check | Result |
-|---|---|
-| ESLint | Passed |
-| Automated tests | 13 passed |
-| Production build | Passed |
-| GitHub Actions | CI workflow configured |
-
-The test cases and instructions are available in [TESTS.md](TESTS.md).
+These checks help identify code quality issues, test failures, and production build errors.
 
 ## Deployment
 
-I deployed the application using Vercel and connected the project to its GitHub repository.
+I deployed the application using Vercel and connected it to the GitHub repository.
+
+The production environment requires the relevant environment variables to be configured in Vercel.
 
 **Live application:** https://llm-cost-optimizer-two.vercel.app
 
-The production deployment uses environment variables for API credentials and Supabase configuration.
+## Cost Calculation
 
----
+The application estimates costs using token consumption and configured model pricing.
 
-## Challenges and What I Learned
+**Input cost:**
 
-Building Lumen involved more than creating the interface.
+```text
+(Requests × Input Tokens × Input Price per Million) / 1,000,000
+```
 
-Some of the areas I worked through were:
+**Output cost:**
 
-- Designing a cost calculation flow that supports multiple workloads.
-- Validating workload information before processing it.
-- Handling differences between model pricing and optimization assumptions.
-- Connecting Next.js API routes with Supabase.
-- Implementing report saving and public report retrieval.
-- Debugging deployment and environment variable issues.
-- Adding automated tests and a GitHub Actions workflow.
+```text
+(Requests × Output Tokens × Output Price per Million) / 1,000,000
+```
 
-One important learning was that a cost-saving recommendation should not be based on price alone. The model still needs to satisfy the workload's requirements.
+**Estimated current cost:**
 
-## Limitations and Future Improvements
+```text
+Input Cost + Output Cost
+```
 
-There are several areas I would like to improve further:
+The optimized estimate considers applicable model alternatives and optimization strategies.
 
-- Connect to provider pricing sources for more frequent price updates.
-- Add more detailed model quality and latency comparisons.
-- Improve cost estimates using actual usage data.
-- Add CSV workload import and report export.
-- Introduce historical spending analysis.
-- Add pricing change notifications.
-- Improve optimization recommendations using workload-specific evaluation.
+## Important Notes and Limitations
 
-The current results are estimates based on the configured prices and assumptions. They should be checked against actual provider invoices before making production decisions.
+- Cost calculations are estimates based on configured pricing and workload assumptions.
+- Provider pricing can change, so pricing information should be checked against official provider documentation.
+- Actual savings depend on the selected model, workload quality requirements, caching eligibility, and batch-processing availability.
+- An alternative model should always be evaluated for output quality and suitability before being used in production.
+- The estimated savings shown by Lumen are not guaranteed reductions in actual billing.
+
+## Future Improvements
+
+Some areas I would like to improve further:
+
+- Connect to live provider pricing sources.
+- Add more model comparison options.
+- Improve workload extraction and validation.
+- Include historical cost tracking.
+- Add CSV import and export.
+- Introduce pricing change alerts.
+- Expand reporting and workload analytics.
 
 ## Project Documentation
 
-I have included additional documents covering the technical and business aspects of the project.
+I have also included supporting documentation covering the technical and product decisions behind the project:
 
-**Engineering documentation**
-
-- [Architecture](ARCHITECTURE.md)
-- [Development Log](BUILD_LOG.md)
-- [Model Tiers](MODEL_TIERS.md)
-- [Pricing Sources](PRICING_SOURCES.md)
-- [AI Prompts](PROMPTS.md)
-- [Testing](TESTS.md)
-- [Retrospective](RETRO.md)
-
-**Product and business documentation**
-
-- [Go-to-Market Strategy](GTM.md)
-- [Unit Economics](UNIT_ECONOMICS.md)
-- [Customer Conversations](CUSTOMER_CONVERSATIONS.md)
-- [Landing Page Copy](LANDING_COPY.md)
-- [Product Metrics](METRICS.md)
-
----
+| File | Description |
+|---|---|
+| `ARCHITECTURE.md` | Application architecture and data flow |
+| `BUILD_LOG.md` | Development progress |
+| `MODEL_TIERS.md` | Model selection and tier assumptions |
+| `PRICING_SOURCES.md` | Pricing references |
+| `PROMPTS.md` | AI prompts and extraction approach |
+| `TESTS.md` | Automated testing details |
+| `RETRO.md` | Development retrospective |
+| `GTM.md` | Go-to-market strategy |
+| `UNIT_ECONOMICS.md` | Business and revenue assumptions |
+| `METRICS.md` | Product metrics |
+| `LANDING_COPY.md` | Product messaging |
+| `CUSTOMER_CONVERSATIONS.md` | Customer research documentation |
 
 ## About Me
 
-**Priyanka Jonnalagadda**
+I'm **Priyanka Jonnalagadda**, a B.Tech graduate in Information Technology.
 
-B.Tech – Information Technology
+I built this project to explore the practical side of AI application development, especially how model selection, token usage, and workload patterns affect infrastructure costs.
 
-GitHub: [priyankajonnalagadda](https://github.com/priyankajonnalagadda)
+Working on Lumen gave me an opportunity to bring together frontend development, backend APIs, AI integration, database storage, testing, and deployment in one project.
 
-This project gave me an opportunity to work across frontend development, backend APIs, database integration, cost calculations, testing, and deployment.
+**GitHub:** https://github.com/priyankajonnalagadda
 
-**Thanks for taking the time to explore Lumen!**
+---
+
+*Built with Next.js, React, TypeScript, and a focus on practical AI cost optimization.*
