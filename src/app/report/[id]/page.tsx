@@ -14,27 +14,35 @@ type Workload = {
   savings?: number;
   recommendation?: string;
   reason?: string;
+  [key: string]: unknown;
 };
 
 type Report = {
-  public_id?: string;
-  currentCost?: number;
-  alternativeCost?: number;
-  optimizedCost?: number;
-  savings?: number;
-  annualSavings?: number;
-  savingsPercent?: number;
-  cacheSavings?: number;
-  batchSavings?: number;
+  totals?: Record<string, unknown>;
   workloads?: Workload[];
+  [key: string]: unknown;
 };
 
-function money(value?: number) {
+function getNumber(
+  source: Record<string, unknown>,
+  keys: string[],
+  fallback = 0
+): number {
+  for (const key of keys) {
+    const value = source[key];
+    if (typeof value === "number" && Number.isFinite(value)) {
+      return value;
+    }
+  }
+  return fallback;
+}
+
+function money(value: number) {
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 2,
-  }).format(value ?? 0);
+  }).format(value);
 }
 
 export default function PublicReportPage() {
@@ -73,9 +81,7 @@ function PublicReportContent() {
 
         if (!response.ok) {
           throw new Error(
-            result.error ||
-              result.message ||
-              "Report not found or unavailable."
+            result.error || result.message || "Report unavailable."
           );
         }
 
@@ -103,7 +109,7 @@ function PublicReportContent() {
       }
     }
 
-    loadReport();
+    if (id) loadReport();
 
     return () => {
       cancelled = true;
@@ -113,7 +119,7 @@ function PublicReportContent() {
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-950 text-white">
-        <p className="text-slate-300">Loading your Lumen report...</p>
+        Loading your Lumen report...
       </main>
     );
   }
@@ -122,17 +128,77 @@ function PublicReportContent() {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center bg-slate-950 px-6 text-white">
         <h1 className="text-2xl font-bold">Report unavailable</h1>
-
         <p className="mt-3 text-center text-slate-400">
           {error || "This report could not be found."}
         </p>
-
         <Link href="/" className="mt-6 text-cyan-400 underline">
           Return to Lumen
         </Link>
       </main>
     );
   }
+
+  const totals =
+    report.totals && typeof report.totals === "object"
+      ? report.totals
+      : report;
+
+  const currentCost = getNumber(totals, [
+    "currentCost",
+    "currentMonthlyCost",
+    "combinedCurrentMonthlyCost",
+    "totalCurrentCost",
+    "current_monthly_cost",
+  ]);
+
+  const optimizedCost = getNumber(totals, [
+    "optimizedCost",
+    "optimizedMonthlyCost",
+    "combinedOptimizedMonthlyCost",
+    "totalOptimizedCost",
+    "alternativeCost",
+    "optimized_monthly_cost",
+  ]);
+
+  const monthlySavings = getNumber(
+    totals,
+    [
+      "savings",
+      "monthlySavings",
+      "estimatedMonthlySavings",
+      "combinedEstimatedMonthlySavings",
+      "totalSavings",
+      "monthly_savings",
+    ],
+    Math.max(0, currentCost - optimizedCost)
+  );
+
+  const annualSavings = getNumber(
+    totals,
+    ["annualSavings", "estimatedAnnualSavings", "annual_savings"],
+    monthlySavings * 12
+  );
+
+  const savingsPercent = getNumber(
+    totals,
+    ["savingsPercent", "savingsPercentage", "reductionPercent"],
+    currentCost > 0 ? (monthlySavings / currentCost) * 100 : 0
+  );
+
+  const cacheSavings = getNumber(totals, [
+    "cacheSavings",
+    "cachingSavings",
+    "promptCachingSavings",
+  ]);
+
+  const batchSavings = getNumber(totals, [
+    "batchSavings",
+    "batchProcessingSavings",
+  ]);
+
+  const workloads = Array.isArray(report.workloads)
+    ? report.workloads
+    : [];
 
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-12 text-white">
@@ -152,10 +218,10 @@ function PublicReportContent() {
         </header>
 
         <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Metric label="Current monthly cost" value={money(report.currentCost)} />
-          <Metric label="Optimized monthly cost" value={money(report.optimizedCost)} />
-          <Metric label="Monthly savings" value={money(report.savings)} />
-          <Metric label="Annual savings" value={money(report.annualSavings)} />
+          <Metric label="Current monthly cost" value={money(currentCost)} />
+          <Metric label="Optimized monthly cost" value={money(optimizedCost)} />
+          <Metric label="Monthly savings" value={money(monthlySavings)} />
+          <Metric label="Annual savings" value={money(annualSavings)} />
         </section>
 
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
@@ -164,58 +230,84 @@ function PublicReportContent() {
           <div className="mt-5 grid gap-5 sm:grid-cols-3">
             <Metric
               label="Savings percentage"
-              value={`${(report.savingsPercent ?? 0).toFixed(1)}%`}
+              value={`${savingsPercent.toFixed(1)}%`}
             />
-            <Metric label="Caching savings" value={money(report.cacheSavings)} />
-            <Metric label="Batch savings" value={money(report.batchSavings)} />
+            <Metric label="Caching savings" value={money(cacheSavings)} />
+            <Metric label="Batch savings" value={money(batchSavings)} />
           </div>
         </section>
 
         <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6">
-          <h2 className="text-xl font-semibold">Workload recommendations</h2>
+          <h2 className="text-xl font-semibold">
+            Workload recommendations
+          </h2>
 
-          {report.workloads && report.workloads.length > 0 ? (
+          {workloads.length > 0 ? (
             <div className="mt-5 space-y-4">
-              {report.workloads.map((workload, index) => (
-                <article
-                  key={`${workload.provider ?? "provider"}-${workload.model ?? "model"}-${index}`}
-                  className="rounded-xl border border-slate-800 p-5"
-                >
-                  <h3 className="font-semibold">
-                    {workload.provider ?? "Provider"} — {workload.model ?? "Model"}
-                  </h3>
+              {workloads.map((workload, index) => {
+                const item = workload as Record<string, unknown>;
 
-                  {typeof workload.requests === "number" && (
-                    <p className="mt-2 text-sm text-slate-400">
-                      Requests per month: {workload.requests.toLocaleString()}
-                    </p>
-                  )}
+                const itemCurrent = getNumber(item, [
+                  "currentCost",
+                  "currentMonthlyCost",
+                  "current",
+                ]);
 
-                  <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
-                    <p className="text-slate-400">
-                      Current: {money(workload.currentCost)}
-                    </p>
-                    <p className="text-slate-400">
-                      Optimized: {money(workload.optimizedCost)}
-                    </p>
-                    <p className="text-emerald-400">
-                      Savings: {money(workload.savings)}
-                    </p>
-                  </div>
+                const itemOptimized = getNumber(item, [
+                  "optimizedCost",
+                  "optimizedMonthlyCost",
+                  "optimized",
+                ]);
 
-                  {workload.recommendation && (
-                    <p className="mt-3 text-slate-300">
-                      Recommendation: {workload.recommendation}
-                    </p>
-                  )}
+                const itemSavings = getNumber(
+                  item,
+                  ["savings", "monthlySavings"],
+                  Math.max(0, itemCurrent - itemOptimized)
+                );
 
-                  {workload.reason && (
-                    <p className="mt-2 text-sm text-slate-400">
-                      {workload.reason}
-                    </p>
-                  )}
-                </article>
-              ))}
+                return (
+                  <article
+                    key={`${String(workload.provider ?? "provider")}-${String(workload.model ?? "model")}-${index}`}
+                    className="rounded-xl border border-slate-800 p-5"
+                  >
+                    <h3 className="font-semibold">
+                      {workload.provider ?? "Provider"} —{" "}
+                      {workload.model ?? "Model"}
+                    </h3>
+
+                    {typeof workload.requests === "number" && (
+                      <p className="mt-2 text-sm text-slate-400">
+                        Requests per month:{" "}
+                        {workload.requests.toLocaleString()}
+                      </p>
+                    )}
+
+                    <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+                      <p className="text-slate-400">
+                        Current: {money(itemCurrent)}
+                      </p>
+                      <p className="text-slate-400">
+                        Optimized: {money(itemOptimized)}
+                      </p>
+                      <p className="text-emerald-400">
+                        Savings: {money(itemSavings)}
+                      </p>
+                    </div>
+
+                    {workload.recommendation && (
+                      <p className="mt-3 text-slate-300">
+                        Recommendation: {workload.recommendation}
+                      </p>
+                    )}
+
+                    {workload.reason && (
+                      <p className="mt-2 text-sm text-slate-400">
+                        {workload.reason}
+                      </p>
+                    )}
+                  </article>
+                );
+              })}
             </div>
           ) : (
             <p className="mt-4 text-slate-400">
