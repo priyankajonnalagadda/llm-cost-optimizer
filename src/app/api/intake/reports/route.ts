@@ -98,14 +98,21 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
-      console.error("Supabase report insert error:", error.message);
+  console.error(
+    "Supabase report insert error:",
+    JSON.stringify(error, Object.getOwnPropertyNames(error))
+  );
 
-      return NextResponse.json(
-        { success: false, error: "Could not save the report." },
-        { status: 500 }
-      );
-    }
-
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Could not save the report.",
+      details: error.message,
+      code: error.code,
+    },
+    { status: 500 }
+  );
+}
     if (!data?.public_id) {
       return NextResponse.json(
         { success: false, error: "Report was saved without a public ID." },
