@@ -16,7 +16,10 @@ export async function GET(
     // Validate the public report ID.
     if (!/^[a-f0-9]{32}$/i.test(id)) {
       return NextResponse.json(
-        { success: false, error: "Invalid report ID." },
+        {
+          success: false,
+          error: "Invalid report ID.",
+        },
         { status: 400 }
       );
     }
@@ -30,24 +33,36 @@ export async function GET(
       .maybeSingle();
 
     if (error) {
-      console.error("Report retrieval failed:", error.message);
+      console.error(
+        "Public report retrieval error:",
+        JSON.stringify(error)
+      );
 
       return NextResponse.json(
-        { success: false, error: "Unable to retrieve report." },
+        {
+          success: false,
+          error: "Unable to retrieve report.",
+        },
         { status: 500 }
       );
     }
 
     if (!data) {
       return NextResponse.json(
-        { success: false, error: "Report not found." },
+        {
+          success: false,
+          error: "Report not found.",
+        },
         { status: 404 }
       );
     }
 
     if (!data.report) {
       return NextResponse.json(
-        { success: false, error: "Report data is unavailable." },
+        {
+          success: false,
+          error: "Report data is unavailable.",
+        },
         { status: 500 }
       );
     }
@@ -62,7 +77,10 @@ export async function GET(
     console.error("Public report API error:", error);
 
     return NextResponse.json(
-      { success: false, error: "Unable to load public report." },
+      {
+        success: false,
+        error: "Unable to load public report.",
+      },
       { status: 500 }
     );
   }
