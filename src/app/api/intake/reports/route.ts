@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
 
 const MAX_BODY_SIZE = 50_000;
+const MAX_WORKLOADS = 50;
 
 type ReportData = {
   totals: Record<string, unknown>;
@@ -16,7 +17,7 @@ function isObject(value: unknown): value is Record<string, unknown> {
 
 export async function POST(request: NextRequest) {
   try {
-    // Check request size before parsing.
+    // 1. Read and validate request size.
     const rawBody = await request.text();
 
     if (new TextEncoder().encode(rawBody).length > MAX_BODY_SIZE) {
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // 2. Parse JSON.
     let body: unknown;
 
     try {
@@ -44,14 +46,16 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Support both { totals, workloads } and { report: { totals, workloads } }.
-    const reportData = (isObject(body.report) ? body.report : body) as ReportData;
+    // 3. Support both accepted payload formats.
+    const reportData = (
+      isObject(body.report) ? body.report : body
+    ) as ReportData;
 
     if (
       !isObject(reportData.totals) ||
       !Array.isArray(reportData.workloads) ||
       reportData.workloads.length < 1 ||
-      reportData.workloads.length > 50
+      reportData.workloads.length > MAX_WORKLOADS
     ) {
       return NextResponse.json(
         {
@@ -62,7 +66,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Validate numeric values in the totals object.
+    // 4. Validate totals.
     for (const [key, value] of Object.entries(reportData.totals)) {
       if (
         typeof value !== "number" ||
@@ -79,14 +83,18 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Validate that every workload is an object.
+    // 5. Validate workloads.
     if (!reportData.workloads.every(isObject)) {
       return NextResponse.json(
-        { success: false, error: "One or more workloads are invalid." },
+        {
+          success: false,
+          error: "One or more workloads are invalid.",
+        },
         { status: 400 }
       );
     }
 
+    // 6. Save report to Supabase.
     const supabaseAdmin = getSupabaseAdmin();
 
     const { data, error } = await supabaseAdmin
@@ -98,41 +106,65 @@ export async function POST(request: NextRequest) {
       .single();
 
     if (error) {
-  console.error(
-    "Supabase report insert error:",
-    JSON.stringify(error, Object.getOwnPropertyNames(error))
-  );
+      const dbError = error as unknown as Record<string, unknown>;
 
-  return NextResponse.json(
-    {
-      success: false,
-      error: "Could not save the report.",
-      details: error.message,
-      code: error.code,
-    },
-    { status: 500 }
-  );
-}
-    if (!data?.public_id) {
+      const errorMessage =
+        typeof dbError.message === "string"
+          ? dbError.message
+          : JSON.stringify(error);
+
+      console.error("SUPABASE_REPORT_INSERT_FAILED", {
+        message: errorMessage,
+        code: dbError.code,
+        details: dbError.details,
+        hint: dbError.hint,
+        status: dbError.status,
+        rawError: errorMessage,
+      });
+
       return NextResponse.json(
-        { success: false, error: "Report was saved without a public ID." },
+        {
+          success: false,
+          error: "Could not save the report.",
+          details: errorMessage,
+          code: dbError.code ?? null,
+        },
         { status: 500 }
       );
     }
 
+    // 7. Verify generated public ID.
+    if (!data?.public_id) {
+      console.error("Report insert returned no public_id.");
+
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Report was saved without a public ID.",
+        },
+        { status: 500 }
+      );
+    }
+
+    // 8. Generate shareable URL.
     const baseUrl =
       process.env.NEXT_PUBLIC_APP_URL || request.nextUrl.origin;
+
+    const reportUrl = `${baseUrl.replace(/\/+$/, "")}/report/${data.public_id}`;
 
     return NextResponse.json({
       success: true,
       publicId: data.public_id,
-      url: `${baseUrl.replace(/\/$/, "")}/report/${data.public_id}`,
+      url: reportUrl,
     });
   } catch (error) {
-    console.error("Report API error:", error);
+    console.error("REPORT_API_UNEXPECTED_ERROR", error);
 
     return NextResponse.json(
-      { success: false, error: "An unexpected error occurred." },
+      {
+        success: false,
+        error: "An unexpected error occurred while saving the report.",
+      },
       { status: 500 }
     );
   }
