@@ -1,105 +1,85 @@
-# Lumen — Landing Page Copy
+# Landing Page Copy – Lumen AI Cost Intelligence
 
-## 1. Hero Section
+## Main Headline
 
-### Headline
-**Stop Overpaying for Your AI Workloads.**
+**Understand Your AI Costs. Find Smarter Ways to Save.**
 
-### Subheadline
-Discover smarter model choices and practical ways to reduce LLM costs without compromising the quality your applications need.
+## Subheadline
 
-### Primary CTA
-**Analyze My AI Costs**
+Analyze your AI workloads, compare model costs, and discover practical ways to optimize your LLM spending.
 
-### Supporting text
-Understand your current AI spending, explore optimization opportunities, and estimate potential savings through workload-based analysis.
+## Main Call to Action
 
----
+**Analyze Your AI Costs**
 
-## 2. Value Proposition
+Supporting text: Enter your workload details or describe your AI usage to get started.
 
-### Know Where Your AI Budget Goes
-Understand monthly spending across your AI workloads using request volume, input tokens, output tokens, and model selection.
+## Product Introduction
 
-### Find Smarter Model Choices
-Explore alternative models based on workload requirements and quality expectations rather than choosing models based on price alone.
+AI API costs can become difficult to manage as applications grow. Choosing models without comparing their cost and capabilities can lead to unnecessary spending.
 
-### Discover Optimization Opportunities
-Evaluate potential savings from model selection, prompt caching, batch processing, and workload routing.
+Lumen helps developers and teams understand their AI workload costs and explore more affordable options without losing sight of quality.
 
-### Make Cost Decisions With Confidence
-Get an understandable breakdown of current costs, estimated optimized costs, and the assumptions behind recommendations.
+## Key Features
 
----
+**Workload Analysis**
 
-## 3. How It Works
+Describe your AI usage in normal language or enter workload details manually.
 
-**Step 1 — Describe Your Workloads**
+**Cost Comparison**
 
-Enter workload details manually or describe your AI usage in plain English.
+Compare estimated current spending with potential optimized costs.
 
-**Step 2 — Analyze Your Spending**
+**Model Recommendations**
 
-Lumen organizes workload information and estimates costs using the available pricing assumptions.
+Explore alternative models based on workload requirements and estimated pricing.
 
-**Step 3 — Explore Recommendations**
+**Optimization Insights**
 
-Review alternative model choices and possible optimization strategies for each workload.
+Understand how model selection, prompt caching, and batch processing may affect costs.
 
-**Step 4 — Understand Potential Savings**
+**Shareable Reports**
 
-Compare estimated current and optimized costs and see where savings opportunities may exist.
+Save an analysis and share its public report link.
 
----
+## Social Proof
 
-## 4. Social Proof
+*No verified customer testimonials are available yet.*
 
-**Illustrative product messaging — not actual customer testimonials or measured results.**
+The following are examples of the type of feedback I would like to collect after real users try the product:
 
-- Built for teams managing multiple LLM workloads.
-- Designed to make AI cost optimization easier to understand.
-- Focused on transparent recommendations and explainable estimates.
+- "It helped me understand where my AI spending was going."
+- "The cost comparison made it easier to explore different models."
+- "I liked having the recommendations explained in one place."
 
-No customer endorsements, customer counts, or savings claims are currently verified.
+These are illustrative examples, not actual customer testimonials. They should only be published as real feedback after receiving permission from the users who provide them.
 
----
-
-## 5. Frequently Asked Questions
+## Frequently Asked Questions
 
 ### 1. What is Lumen?
 
-Lumen is an AI cost intelligence prototype that helps teams understand their LLM workload spending and explore potential cost optimization opportunities through model selection, caching, batch processing, and routing strategies.
+Lumen is an AI cost intelligence tool that helps users estimate LLM workload costs, compare model options, and explore ways to optimize AI spending.
 
-### 2. How accurate are the cost estimates?
+### 2. How does the cost analysis work?
 
-Estimates depend on workload inputs and the pricing assumptions available in the application. Provider prices can change, and actual bills may differ because of usage patterns, model versions, infrastructure charges, and other factors. Treat results as estimates rather than guaranteed savings.
+Lumen uses workload information such as monthly requests, input tokens, and output tokens to estimate costs. It then compares those estimates with possible optimization options.
 
-### 3. Does Lumen support multiple AI providers?
+### 3. Are the savings guaranteed?
 
-The application includes workload provider options for OpenAI, Anthropic, Google, Mistral, DeepSeek, Groq, Together, and other providers. Model-level pricing coverage and recommendation availability may vary.
+No. The savings shown are estimates based on the workload details and pricing assumptions. Actual costs and savings depend on real usage, model performance, and provider pricing.
 
 ### 4. Is my workload information stored?
 
-Workload information is processed through the application to generate analysis. Users should not submit confidential prompts, API keys, personal information, or sensitive business data. Any persistent storage and retention behavior should be clearly disclosed as the implementation evolves.
+When a report is saved, the report information is stored through the application's backend. Public report links are intended to show analysis results without exposing private contact details. Users should avoid entering confidential information into workload descriptions.
 
-### 5. Does Lumen automatically change my AI models?
+### 5. Does Lumen support every AI model?
 
-No. Lumen is designed to provide analysis and recommendations. It does not automatically replace models in your production application. Teams should evaluate recommendations and test quality, latency, and reliability before making changes.
+Lumen is designed to compare models across different AI providers. However, the available models and pricing depend on the providers and model rates configured in the application.
 
----
+## Closing Section
 
-## 6. Final CTA
+**Make Better Decisions About Your AI Spending.**
 
-### Make Every AI Token Count.
+Understand your current workload costs, explore optimization opportunities, and make more informed model choices.
 
-Understand your LLM spending. Discover optimization opportunities. Make smarter infrastructure decisions.
-
-**CTA: Analyze Your AI Costs**
-
-*Lumen — AI Cost Intelligence.*
-
----
-
-## 7. Product Disclaimer
-
-Lumen provides estimated cost comparisons and optimization suggestions based on supplied workload information and configured pricing assumptions. Results are not guarantees of savings. Always verify current provider pricing and evaluate model quality, performance, and reliability before implementing recommendations.
+**CTA: Start Your Analysis**

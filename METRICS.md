@@ -1,103 +1,73 @@
-# Product Metrics — Lumen AI Cost Intelligence
+# Product Metrics – Lumen AI Cost Intelligence
 
-## 1. North Star Metric
+## 1. What Success Means
 
-### Monthly Verified Optimization Opportunity (MVOO)
+For Lumen, I don't think website visits alone are enough to measure success. What matters more is whether users complete a workload analysis, understand the recommendations, and find the results useful.
 
-The North Star Metric for Lumen is the total estimated monthly cost savings identified across completed workload analyses.
+My main focus would be on tracking how people use the product and whether they come back to use it again.
 
-This metric represents the core value Lumen aims to deliver: helping teams understand their LLM spending and identify practical opportunities to reduce it.
+## 2. North Star Metric
 
-The metric should be treated as an estimated opportunity, not actual realized savings. Actual savings can only be confirmed after a team implements a recommendation and compares its production spending.
+**Monthly Completed Workload Analyses**
 
-## 2. Supporting Metrics
+I would use the number of completed workload analyses per month as the main metric.
 
-### Metric 1 — Analysis Completion Rate
+This gives a better idea of how many users are actually getting value from Lumen instead of simply visiting the landing page.
 
-**Definition:** Percentage of users who start a workload analysis and successfully reach the results page.
+## 3. Supporting Metrics
 
-**Formula:**
+I would track three important areas:
 
-Analysis Completion Rate = (Completed Analyses / Started Analyses) × 100
+**1. Workload Analysis Completion Rate**
 
-**Why it matters:** Measures whether users can successfully move through the core product experience.
+This measures how many users who start an analysis successfully reach the results page.
 
-### Metric 2 — Recommendation Engagement Rate
+It helps identify whether the input process is easy to understand and complete.
 
-**Definition:** Percentage of completed analyses where users interact with at least one model recommendation or optimization breakdown.
+**2. Repeat Usage Rate**
 
-**Formula:**
+This measures how many users return to run another analysis.
 
-Recommendation Engagement Rate = (Analyses With Recommendation Interaction / Completed Analyses) × 100
+If users come back regularly, it may indicate that Lumen is useful for their ongoing AI cost decisions.
 
-**Why it matters:** Indicates whether the recommendations are understandable and useful enough to explore.
+**3. Report-to-Lead Conversion Rate**
 
-### Metric 3 — Qualified Lead Conversion Rate
+This measures how many users who complete an analysis choose to share their contact details.
 
-**Definition:** Percentage of users who complete an analysis and voluntarily submit their contact information.
+It helps understand whether users are interested in taking the next step after seeing their results.
 
-**Formula:**
+## 4. Events I Would Track
 
-Lead Conversion Rate = (Qualified Leads / Completed Analyses) × 100
+To understand the user journey, I would track events such as:
 
-**Why it matters:** Measures whether the product creates enough value for users to express interest in further discussions.
+- `analysis_started`
+- `analysis_completed`
+- `analysis_failed`
+- `report_saved`
+- `public_report_viewed`
+- `lead_submitted`
 
-## 3. Instrumentation Plan
+These events would help identify where users are dropping off and which features are being used.
 
-Lumen should collect product events that help understand the user journey without collecting sensitive workload content unnecessarily.
+## 5. How I Would Use These Metrics
 
-| Event | Purpose | Key properties |
-|---|---|---|
-| `analysis_started` | Track analysis initiation | Session ID, input method |
-| `intake_completed` | Track successful workload intake | Input method, workload count |
-| `analysis_completed` | Track successful results generation | Workload count, estimated monthly cost |
-| `recommendation_viewed` | Measure recommendation engagement | Workload index, recommendation type |
-| `optimization_expanded` | Track savings breakdown engagement | Optimization category |
-| `lead_submitted` | Measure lead conversion | Company size band, role category |
+I would review these metrics regularly instead of focusing only on total traffic.
 
-### Privacy Considerations
+For example, if many users visit the website but very few complete an analysis, I would look at the workload input process and simplify it.
 
-- Avoid collecting API keys, raw prompts, or confidential business information in analytics.
-- Use anonymous session identifiers where possible.
-- Collect contact details only when users voluntarily submit them.
-- Restrict access to analytics and lead information.
-- Define retention and deletion policies before introducing persistent analytics storage.
+If users complete an analysis but rarely return, I would try to understand whether the recommendations are useful enough or whether the product needs more features.
 
-## 4. Measurement and Reporting
+## 6. When I Would Change Direction
 
-Metrics should be reviewed weekly during the initial product validation period.
+I would use the collected data to decide what needs improvement.
 
-The initial dashboard should show:
+- If users struggle to complete an analysis, I would improve the input experience.
+- If users complete analyses but do not save reports, I would review the usefulness of the results.
+- If users do not return, I would investigate whether they need ongoing monitoring or additional cost insights.
+- If users show interest but do not submit leads, I would review the value of the next step being offered.
 
-- Number of analyses started and completed.
-- Analysis completion rate.
-- Average workloads per completed analysis.
-- Average estimated monthly optimization opportunity.
-- Recommendation engagement rate.
-- Qualified lead conversion rate.
+## Conclusion
 
-These measurements can help identify friction in the intake experience, gaps in recommendation quality, and opportunities to improve the product.
+My goal is to measure whether Lumen solves a real problem for its users. I would rather have a smaller number of users who regularly find the analysis useful than a large number of visitors who leave without completing anything.
 
-## 5. Decision Thresholds
-
-The following are proposed initial product hypotheses, not measured results or established benchmarks.
-
-| Metric | Initial target | Action if below target |
-|---|---:|---|
-| Analysis completion rate | 60% | Simplify workload input and improve validation feedback. |
-| Recommendation engagement rate | 40% | Improve recommendation explanations and savings breakdown visibility. |
-| Qualified lead conversion rate | 5% | Reassess the value proposition and lead capture experience. |
-
-Targets should be revisited after collecting sufficient real usage data.
-
-## 6. Product Direction
-
-Lumen should optimize for meaningful cost intelligence rather than maximizing page views or daily active users.
-
-If users complete analyses but rarely explore recommendations, the priority should be improving recommendation relevance and clarity.
-
-If users engage with recommendations but do not submit contact information, the product should investigate whether the results provide enough actionable business value.
-
-If estimated savings are consistently low, Lumen should communicate that honestly rather than exaggerating potential savings.
-
-**Long-term objective:** Help engineering and product teams make informed LLM infrastructure decisions through transparent cost estimates, explainable recommendations, and measurable optimization outcomes.
+As the product grows, I would use these metrics and user feedback to decide which features to improve next.

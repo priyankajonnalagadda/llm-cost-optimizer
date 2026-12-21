@@ -1,70 +1,87 @@
-# Lumen — Unit Economics
+# Unit Economics – Lumen AI Cost Intelligence
 
-## 1. Customer and Value Proposition
+## 1. Business Model
 
-Lumen targets engineering managers, AI platform leads, CTOs, and finance leaders at startups and mid-sized companies that operate multiple LLM-powered features. These teams need visibility into token spending and practical ways to reduce costs without compromising output quality.
+I see Lumen as a tool that helps companies understand and optimize their AI API spending. The main value is helping teams identify where they may be spending more than necessary and showing practical ways to reduce those costs.
 
-The primary customer is a company spending approximately $5,000–$50,000 per month on LLM APIs. Lumen helps identify expensive workloads, compare alternative models, and estimate potential savings. The financial value is reduced infrastructure expenditure and less manual analysis.
+A possible business model would be a subscription for teams that regularly analyze AI workloads. I would keep a free option for users who want to try the product before choosing a paid plan.
 
-## 2. Pricing and Revenue Model
+The main potential customers would be startups, SaaS companies, and development teams that use LLM APIs in their products.
 
-The proposed business model is a subscription supported by an optional optimization review.
+## 2. Who Would Pay for Lumen?
 
-- Free: limited workload analysis and estimated savings.
-- Pro: $299/month for ongoing workload analysis and optimization recommendations.
-- Business: $599/month for larger workload portfolios and team reporting.
-- Enterprise: custom annual pricing for larger organizations requiring tailored support.
+I would focus on companies that have moved beyond experimenting with AI and are using it in real products.
 
-For the growth model, assume an average annual contract value (ACV) of $6,000 per paying customer. This is a planning assumption, not validated customer pricing.
+Some likely users include:
 
-## 3. Gross Margin Assumptions
+- Startup founders managing AI infrastructure expenses.
+- AI engineers responsible for model selection.
+- Engineering managers monitoring API usage.
+- Product teams looking to improve the cost of AI features.
 
-The target gross margin is 85%.
+For these users, even a small improvement in recurring AI costs can be valuable.
 
-The product is designed to keep variable costs controlled by using bounded AI-assisted intake, deterministic cost calculations, and stored reports. The application should enforce request limits and daily AI spending limits. Customers' underlying LLM usage remains billed by their own providers; Lumen does not pay those inference costs on their behalf.
+## 3. Revenue and Cost Assumptions
 
-Actual gross margin will depend on hosting, database usage, email delivery, AI extraction volume, and customer support.
+For an initial business model, I used the following assumptions. These are planning estimates, not actual revenue or customer results.
 
-## 4. Customer Acquisition Cost
-
-Initial acquisition will focus on low-cost channels:
-
-- Direct outreach to engineering and AI platform leaders.
-- Technical communities and developer forums.
-- Educational content showing practical LLM cost comparisons.
-- Referrals from early users and consultants.
-- A free cost-analysis report as the entry point.
-
-The initial target CAC is below $1,500 per paying customer. This is a target, not measured performance. Paid acquisition should only be considered after organic conversion rates and customer retention are understood.
-
-## 5. Conversion Funnel Assumptions
-
-The initial funnel hypothesis is:
-
-| Funnel stage | Assumed conversion |
+| Metric | Assumption |
 |---|---:|
-| Visitor completes a report | 100% |
-| Report user books a review call | 5% |
-| Review call converts to paid customer | 20% |
+| Average annual customer revenue | $6,000 |
+| Target gross margin | 85% |
+| Target customer acquisition cost | Below $1,500 |
+| Report-to-call conversion | 5% |
+| Call-to-paid conversion | 20% |
 | Overall report-to-paid conversion | 1% |
 
-These assumptions imply that approximately 100 completed reports are needed for one paying customer. They must be tested through actual product usage and customer conversations.
+These numbers would need to be validated through actual customer conversations and usage data.
 
-## 6. Path to $1M ARR in 18 Months
+## 4. Customer Acquisition
 
-At an assumed ACV of $6,000:
+I would initially focus on free channels such as LinkedIn, developer communities, Reddit, and direct outreach.
 
-- Target ARR: $1,000,000.
-- Required paying customers: approximately 167.
-- Monthly recurring revenue at that customer count: approximately $83,500.
-- Completed reports required at a 1% report-to-paid conversion: approximately 16,700.
+The main idea is to reach people who already have a reason to care about LLM costs instead of targeting a broad audience.
 
-A possible route is to acquire early customers through direct outreach and technical communities, improve conversion through product-led reports, and expand through referrals and annual subscriptions.
+I would also use useful cost comparison examples and product demonstrations to explain what Lumen does.
 
-## 7. Key Risks and Validation
+My initial goal would be to keep customer acquisition costs low while learning which channels bring users who actually need the product.
 
-The largest uncertainties are willingness to pay, report-to-call conversion, customer retention, and whether estimated savings translate into implemented production changes.
+## 5. Path to $1 Million ARR
 
-The next validation steps are to conduct real customer interviews, test willingness to pay, track report completion and review-call bookings, and measure conversion after launch. No revenue, customer count, CAC, or retention results are claimed at this prototype stage.
+For a simple revenue calculation, I used an average annual customer revenue of $6,000.
 
-All figures in this document are illustrative business-planning assumptions, not actual operating results.
+To reach $1 million in annual recurring revenue:
+
+**$1,000,000 ÷ $6,000 = approximately 167 paying customers.**
+
+If 1% of completed reports eventually become paying customers, reaching 167 customers would require approximately 16,700 completed reports.
+
+This is a target scenario, not a prediction. The actual conversion rate would depend on product value, pricing, customer needs, and the sales process.
+
+## 6. Gross Margin and Costs
+
+The main operating costs I would need to monitor include:
+
+- AI API usage for workload extraction.
+- Database and hosting expenses.
+- Email delivery services.
+- Product development and maintenance.
+- Customer acquisition and support.
+
+I would aim to keep the product efficient by controlling AI usage, validating inputs, and avoiding unnecessary API calls.
+
+An 85% gross margin is an initial target, not a measured result. It would need to be checked against actual infrastructure and support costs.
+
+## 7. What I Would Validate Next
+
+Before treating this as a proven business model, I would want to understand:
+
+- Whether teams are willing to pay for AI cost analysis.
+- Which features they value most.
+- How frequently they need to analyze workloads.
+- Whether the recommendations lead to real cost savings.
+- Which pricing model works best for small teams and larger companies.
+
+## Conclusion
+
+I believe Lumen has potential because AI usage costs are becoming an important consideration for companies building AI-powered products. However, the business model still needs real customer feedback and validation. My next focus would be to speak with potential users, understand their current problems, and find out whether Lumen solves a problem they would actually pay to fix.

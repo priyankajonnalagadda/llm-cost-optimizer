@@ -1,51 +1,54 @@
-# Lumen – Final Submission Checklist
+# Final Submission Checklist – Lumen AI Cost Intelligence
 
-## 1. Engineering Deliverables
+Before submitting Lumen, I reviewed the main features, tested the application, and checked the documentation to make sure everything was ready.
 
-- [ ] README.md – project overview, setup instructions, screenshots, demo link, and deployed URL.
-- [ ] ARCHITECTURE.md – system architecture, data flow, technology choices, and scaling.
-- [ ] BUILD_LOG.md – six-day development log with accurate hours and progress.
-- [ ] RETRO.md – five required reflections.
-- [ ] TESTS.md – automated tests and execution instructions.
-- [ ] PRICING_SOURCES.md – official provider pricing references and checked dates.
-- [ ] MODEL_TIERS.md – model recommendations and quality-tier reasoning.
-- [ ] PROMPTS.md – complete LLM prompts and output schema.
-- [ ] GitHub Actions CI workflow – successful run.
+## Application Review
 
-## 2. Entrepreneurial Deliverables
+I checked the main user flow, starting from the landing page and workload input to cost analysis and the final recommendations.
 
-- [ ] GTM.md – target customers and first 100-user acquisition strategy.
-- [ ] UNIT_ECONOMICS.md – pricing, margins, CAC, conversion assumptions, and growth model.
-- [ ] CUSTOMER_CONVERSATIONS.md – three genuine customer conversations.
-- [ ] LANDING_COPY.md – headline, subheadline, CTA, FAQ, and social proof clearly labeled as mock.
-- [ ] METRICS.md – North Star metric, supporting metrics, and decision thresholds.
+The main features I reviewed were:
 
-## 3. Application Validation
+- Manual workload input and plain-English workload description.
+- AI-based workload extraction and editable extracted details.
+- Current cost versus optimized cost comparison.
+- Savings breakdown and optimization recommendations.
+- Report saving and access through a public URL.
+- Lead capture after viewing the results.
 
-- [ ] Homepage loads successfully.
-- [ ] Workload input works.
-- [ ] Natural-language intake works.
-- [ ] Extracted fields can be reviewed and edited.
-- [ ] Cost calculations display correctly.
-- [ ] Model alternatives appear for workloads.
-- [ ] Savings breakdown is visible.
-- [ ] Application works on mobile.
-- [ ] API secrets remain server-side.
-- [ ] Deployed application is accessible.
+## Testing and Code Quality
 
-## 4. Final Technical Checks
+I ran the available checks to make sure the application was working properly and that recent changes had not introduced new issues.
 
-- [ ] `npm run lint`
-- [ ] `npm run test`
-- [ ] `npm run build`
-- [ ] GitHub Actions passes.
-- [ ] Git working tree is clean.
-- [ ] No backup files or temporary files are committed.
+- `npm run lint` – code quality check.
+- `npm run test` – automated tests.
+- `npm run build` – production build check.
 
-## 5. Submission
+I also reviewed the cost calculation logic, workload validation, report saving, and report retrieval.
 
-- [ ] Verify the deployed URL.
-- [ ] Verify the GitHub repository.
-- [ ] Check all documentation.
-- [ ] Confirm actual customer research is not fabricated.
-- [ ] Submit before 21 December 2026, 11:59 PM IST.
+## Backend and Security
+
+I reviewed the API routes, database connection, and environment variable setup. API keys and secret credentials are kept outside the public source code, and the backend handles database operations.
+
+I also checked the handling of public reports to make sure private information such as email addresses and company details is not exposed.
+
+## Documentation and GitHub
+
+I updated the project documentation to explain both the technical implementation and the product decisions. The repository includes the README, architecture, build log, testing details, pricing references, model tier decisions, prompts, and business-related documents.
+
+I also added screenshots so that someone visiting the GitHub repository can understand the application without having to run it first.
+
+## Deployment Review
+
+I reviewed the deployed application and the production configuration. The project code and documentation were pushed to GitHub, and the CI workflow is included in the repository.
+
+**Project links:**
+- GitHub: https://github.com/priyankajonnalagadda/llm-cost-optimizer
+- Live Demo: https://llm-cost-optimizer-two.vercel.app
+
+## Final Thoughts
+
+Building Lumen was a good learning experience for me. I got to work on different parts of a real application, including frontend development, backend APIs, AI integration, cost calculations, database connectivity, testing, and deployment.
+
+One of the main things I learned was that building a useful product is not just about getting the code to work. It is also about making the application easy to use, explaining the results clearly, handling errors, and thinking about how the product could be useful to actual users.
+
+There are still improvements I would like to make, but I am happy with what I have built and the experience I gained while working on this project.

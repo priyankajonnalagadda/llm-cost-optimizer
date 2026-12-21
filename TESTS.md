@@ -1,120 +1,66 @@
+# Testing – Lumen AI Cost Intelligence
 
-# Lumen – Testing Documentation
+## Overview
 
-## 1. Testing Overview
+I used automated tests and manual checks during development to make sure the main parts of Lumen were working as expected. I mainly focused on the cost calculation logic and workload input validation because these directly affect the results shown to users.
 
-This document describes the testing strategy for Lumen AI Cost Intelligence.
+## Automated Tests
 
-The objective is to verify API functionality, workload validation, cost calculations, and application reliability.
+I used **Vitest** to run the automated tests.
 
-## 2. Testing Environment
+The project currently includes two test files:
 
-- Node.js
-- Next.js
-- TypeScript
-- OpenAI API
-- Zod
-- Browser Developer Tools
-- PowerShell
+- `src/lib/cost-engine.test.ts` – tests the cost calculation and optimization logic.
+- `src/lib/workload-schema.test.ts` – tests workload input validation.
 
-## 3. API Testing
+The test suite contains 13 tests in total.
 
-### Endpoint
+### What I tested
 
-POST /api/intake
+**Cost engine**
+- Basic cost calculations.
+- Current cost and optimized cost comparison.
+- Savings calculation.
+- Handling different workload inputs.
+- Avoiding double-counting optimization savings.
 
-### Valid Request
+**Workload validation**
+- Valid workload data.
+- Missing or invalid fields.
+- Incorrect numeric values.
+- Validation of workload details.
+- Handling invalid input.
 
-```json
-{
-  "description": "We use GPT-4.1 for customer support. We process 100000 requests monthly, with 2000 input tokens and 500 output tokens. 60% of input tokens are repeated and 30% of requests can wait 24 hours."
-}
+## Running the Tests
+
+Run the following commands from the project folder:
+
+```bash
+npm install
+npm run lint
+npm run test
+npm run build
 ```
 
-Expected result:
-- Successful API response.
-- Structured workload extraction.
-- Validated workload information.
+## Manual Testing
 
-### Invalid Request
+Along with automated tests, I checked the main application flow manually:
 
-```json
-{
-  "description": ""
-}
-```
+- Opened the landing page and reviewed the layout.
+- Entered workload details and checked the analysis flow.
+- Reviewed the cost comparison and recommendations.
+- Checked report saving and public report retrieval.
+- Reviewed the lead capture flow.
+- Checked the deployed application.
 
-Expected result:
-- HTTP 400 response.
-- Validation error message.
+## Results
 
-## 4. Functional Testing
+During the latest local verification, the following checks passed:
 
-| Test Case | Expected Result |
-|---|---|
-| Enter workload description | Description accepted |
-| Extract workload | Structured workload returned |
-| Configure model | Model selection updated |
-| Change request volume | Workload values updated |
-| Calculate costs | Cost estimates displayed |
-| Compare alternative models | Alternative cost displayed |
-| Enable prompt caching | Estimated cache savings calculated |
-| Enable batch processing | Estimated batch savings calculated |
-| View results | Results dashboard displayed |
-| Edit workload | Return to configuration |
+- **Lint:** Passed.
+- **Automated tests:** 13 tests passed across 2 test files.
+- **Production build:** Completed successfully.
 
-## 5. Error Handling Tests
+## Future Testing Improvements
 
-| Scenario | Expected Behavior |
-|---|---|
-| Missing API key | Configuration error |
-| Invalid API key | Authentication error |
-| API quota exceeded | Quota error |
-| Invalid JSON | HTTP 400 |
-| Empty description | HTTP 400 |
-| Invalid AI response | Validation error |
-
-## 6. Cost Calculation Validation
-
-Example test scenario:
-
-- Current monthly cost: $800
-- Alternative model cost: $160
-- Cache savings: $48
-- Batch savings: $16.80
-
-Expected optimized cost:
-
-$160 - $48 - $16.80 = $95.20
-
-Expected monthly savings:
-
-$800 - $95.20 = $704.80
-
-Expected annual savings:
-
-$704.80 × 12 = $8,457.60
-
-## 7. Manual Testing Checklist
-
-- [ ] Landing page loads successfully.
-- [ ] Analyze page loads successfully.
-- [ ] Workload extraction works with a valid API key and available quota.
-- [ ] Workload configuration displays correctly.
-- [ ] Cost calculations are consistent.
-- [ ] Optimization results display correctly.
-- [ ] Edit workload navigation works.
-- [ ] Error messages display appropriately.
-- [ ] Application works without console errors.
-
-## 8. Future Testing Improvements
-
-- Unit testing with Jest or Vitest.
-- API integration testing.
-- End-to-end testing with Playwright.
-- Automated cost calculation tests.
-- Performance and load testing.
-
-## 9. Conclusion
-
-Testing helps ensure that Lumen provides reliable workload extraction, consistent cost calculations, and a usable optimization experience.
+I would like to add more tests for API error handling, database failures, rate limiting, and different provider pricing scenarios. I would also like to add end-to-end tests for the complete user journey.

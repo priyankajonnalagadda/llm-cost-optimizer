@@ -1,83 +1,53 @@
-# Project Retrospective — Lumen AI Cost Intelligence
+# Project Retrospective – Lumen AI Cost Intelligence
 
-## 1. What Was the Hardest Bug You Hit, and How Did You Debug It?
+## 1. What was the hardest bug I faced?
 
-The most challenging part of building Lumen was getting the workload information and cost calculation flow to work consistently. The application accepts workload information, processes it through validation and calculation logic, and presents estimated costs and optimization recommendations. A small inconsistency in any stage could affect the final results.
+One of the difficult parts of this project was getting report saving and retrieval to work properly. The application could generate the cost analysis, but connecting the results to Supabase and making them available through a public report URL required additional debugging.
 
-One issue involved incorrect workload result calculations and cost rounding. This was important because users rely on the results to understand their potential monthly and annual savings. An inaccurate calculation could make a recommendation misleading.
+I faced database permission issues while inserting reports. I had to check the API route, database configuration, environment variables, and table permissions to understand where the problem was coming from.
 
-I approached the problem by examining the calculation flow, checking how workload values were passed into the cost engine, and reviewing the displayed results. I corrected the calculation and rounding behavior and added automated tests for important cost-engine scenarios.
+I also had to make sure that the public report page could retrieve the correct report using its ID. Working through these issues helped me understand how the frontend, backend, and database depend on each other.
 
-I also strengthened workload validation using Zod. This helped ensure that invalid or incomplete input was handled before it reached the calculation logic.
+If I work on this again, I would test database operations earlier instead of leaving the complete report flow until later.
 
-The experience taught me that financial estimation features require careful handling of units, input validation, rounding, and assumptions. A result that looks correct in the interface is not necessarily correct mathematically. Testing the underlying logic is just as important as testing the user interface.
+## 2. What decision did I reverse during development?
 
-## 2. What Did You Initially Decide That You Later Reversed?
+Initially, I focused more on getting the main screens and cost calculations ready. As I worked on the project, I realized that showing a final savings number was not enough.
 
-An important change in my thinking was how to approach LLM cost optimization.
+Users also need to understand where the savings come from and why a particular model or optimization method is being recommended.
 
-Initially, it is tempting to think that optimization mainly means replacing an expensive model with a cheaper one. However, a lower-priced model is not automatically the right choice for every workload. Some tasks require stronger reasoning or higher output quality, while simpler tasks may work well with a smaller model.
+I changed my approach to make the results more informative by including cost comparisons, optimization recommendations, and savings breakdowns.
 
-I therefore moved toward a workload-oriented recommendation approach instead of treating the cheapest model as the universal recommendation. The results experience was also improved to support alternative model selection for individual workloads rather than relying only on one global choice.
+This made me think more about the person using the product rather than just the technical implementation. If I build another product, I would spend more time defining the complete user journey before starting development.
 
-This changed how I thought about the product. Lumen should not simply calculate a price difference. It should help users understand why a particular alternative might be suitable and what trade-offs they should evaluate.
+## 3. How did my intake prompt improve?
 
-The broader lesson is that optimization is a constrained decision problem. Cost, quality, latency, and reliability must be considered together. A recommendation that saves money but damages the user experience is not a successful optimization.
+The workload intake was one of the important parts of Lumen because users should be able to describe their AI usage in normal language instead of filling in every technical field manually.
 
-A future improvement would be to connect recommendations to more complete provider-specific pricing data and measured quality benchmarks rather than relying on simplified assumptions.
+While working on this, I understood that a plain-English description may not always contain all the required information. Some users might mention the type of task but leave out monthly requests or token usage.
 
-## 3. How Did Your Intake Prompt Evolve? What Input Broke It?
+I therefore focused on getting structured workload details and validating the output before using it in the cost calculation. I also wanted users to be able to review and edit the extracted information.
 
-The intake experience was designed to let users describe their AI workloads in plain English rather than requiring them to understand every technical field before using the product.
+One thing I learned is that AI output should not be treated as correct automatically. Validation and a manual input option are important, especially when the output affects cost estimates.
 
-The initial approach needed to extract structured workload information from natural-language descriptions. However, natural language is often incomplete. A user might describe the type of application and its usage without specifying exact monthly requests, token counts, or quality requirements.
+## 4. How did I use AI coding tools, and where did they go wrong?
 
-To make the flow more reliable, I developed a structured extraction approach using an LLM and defined an expected output schema. The extracted information is validated using Zod before it is used by the application.
+I used AI coding assistance during development to understand errors, work through implementation problems, review code, and improve different parts of the application.
 
-The prompt and schema are documented in PROMPTS.md. The API also includes input limits and a fallback extraction path when the AI request fails.
+It helped me move faster when working with unfamiliar areas, especially API routes, validation, database integration, and debugging.
 
-One important lesson was that the model should not silently turn missing information into facts. Inferred values need to be distinguishable from explicitly provided values, and users should be able to review extracted information.
+However, I also learned that AI-generated code is not always correct. Sometimes a suggested solution did not match my existing project structure or caused issues in another part of the application. I had to check the code, run the application, read the errors, and make changes instead of accepting every suggestion directly.
 
-The current implementation is a foundation for more robust intake. Further work should include broader testing with ambiguous descriptions, missing values, contradictory requirements, and unusually long inputs. These tests would help establish where extraction is reliable and where manual clarification is necessary.
+I treated AI as a development assistant rather than relying on it to make every decision. This experience taught me that understanding and testing the code is still my responsibility.
 
-## 4. Which AI Coding Tools Did You Use, and Where Were They Wrong?
+## 5. How would I rate myself?
 
-I used ChatGPT as an AI development assistant during the project. I used it to help break down the assignment, reason about application architecture, review implementation approaches, troubleshoot errors, prepare test cases, and improve technical documentation.
+I would rate myself based on the work I completed and the areas where I still need improvement.
 
-The important lesson was that AI-generated code and suggestions cannot be treated as automatically correct. Suggestions sometimes need adjustment to match the actual project structure, installed package versions, existing types, and application behavior.
+- **Discipline:** I stayed focused on completing the project within the given timeline and worked through issues instead of leaving them unresolved.
+- **Code quality:** I used TypeScript, input validation, automated tests, and separate modules to keep the project organized. I still have more to learn about writing scalable and maintainable code.
+- **Design:** I focused on making the application simple to understand, with clear workload inputs, cost comparisons, and recommendations.
+- **Problem solving:** I spent time debugging issues related to APIs, database permissions, report retrieval, and deployment.
+- **Product thinking:** I tried to build something that solves a practical problem rather than just creating a basic demonstration. I also considered how users would understand the results and use the recommendations.
 
-For example, a proposed implementation can appear reasonable but still fail during TypeScript checking, testing, or production builds. Similarly, an optimization formula can look convincing while relying on assumptions that are not supported by actual provider pricing.
-
-I therefore used the development environment and project checks to validate changes. I ran linting, type checking, automated tests, and production builds rather than relying only on an AI explanation.
-
-The project also reinforced the importance of understanding code before accepting generated changes. AI tools are useful for increasing development speed, but the developer remains responsible for architecture, correctness, security, and final decisions.
-
-My main takeaway is to use AI as a collaborator rather than an authority. I should question generated assumptions, inspect the implementation, test important behavior, and clearly document any limitations.
-
-## 5. Rate Yourself: Discipline, Code Quality, Design, Problem Solving, and Product Thinking
-
-### Discipline — 7/10
-
-I maintained progress across multiple development sessions and tracked work through Git commits. I also recognized the importance of automated checks and documentation. One area I can improve is planning the work more consistently against the assignment requirements instead of leaving several deliverables until the final stage.
-
-### Code Quality — 7/10
-
-I used TypeScript, structured validation with Zod, reusable application logic, and automated tests. I also introduced continuous integration through GitHub Actions. However, the cost engine still needs more comprehensive provider-specific pricing coverage and additional edge-case tests.
-
-### Design — 7/10
-
-I focused on making the application understandable to users who may not be experts in LLM pricing. The intake and results experiences aim to communicate costs and recommendations clearly. Further improvements could include accessibility testing, more detailed mobile testing, and additional usability feedback.
-
-### Problem Solving — 8/10
-
-I worked through calculation issues, validation requirements, API integration, and deployment-related development checks. I learned to break problems into smaller parts, inspect the actual implementation, and verify fixes through testing.
-
-### Product Thinking — 7/10
-
-I considered the needs of engineering teams that want to control growing LLM expenses. I also documented target users, product metrics, positioning, and distribution ideas. The main gap is real customer validation. The next step should be conducting genuine conversations with developers and testing whether Lumen's recommendations solve a meaningful problem.
-
-### Overall Reflection
-
-Building Lumen helped me understand that a useful AI product requires more than integrating an LLM. It requires reliable data handling, clear calculations, thoughtful product decisions, testing, and honest communication of limitations.
-
-My biggest learning is that engineering quality and product trust must develop together. I would continue improving Lumen by validating provider pricing, strengthening optimization calculations, collecting genuine user feedback, and measuring whether recommendations lead to actual cost reductions.
+Overall, this project helped me improve both my technical skills and the way I approach building an application. I learned that completing a project involves understanding the problem, making decisions, testing the implementation, and improving it based on what does not work.
